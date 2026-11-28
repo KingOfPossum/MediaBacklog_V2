@@ -12,6 +12,7 @@ defineProps<{ game: Game }>()
     :ui="{ title: 'truncate' }"
     :title="game.name"
     class="hover:scale-110 hover:cursor-pointer transition-transform duration-400 delay-50 h-full"
+    @click="navigateTo({ path: '/game', query: { id: game.id } })"
   >
     <div class="flex flex-row gap-2">
       <div class="h-40 flex-1">
@@ -38,7 +39,7 @@ defineProps<{ game: Game }>()
           </div>
           <div class="flex flex-col gap-1">
             <span>Duration:</span>
-            <PlayTimeDisplay :time="game.playTime" />
+            <PlayTimeDisplay :time="game.mainStoryLength" />
           </div>
           <div class="flex flex-col gap-1">
             <span>Status:</span>
