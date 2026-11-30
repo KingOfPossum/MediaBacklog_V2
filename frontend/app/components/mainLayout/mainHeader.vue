@@ -6,6 +6,7 @@ const { searchQuery } = searchBar()
 
 <template>
   <UHeader
+    :toggle="false"
     :ui="{
       container: 'max-w-none px-4 sm:px-6'
     }"

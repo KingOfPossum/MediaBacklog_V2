@@ -9,7 +9,7 @@ const { minRating, maxRating } = useRatingFilter()
     <UPopover>
       <UButton
         label="Rating"
-        class="hover:cursor-pointer"
+        class="hover:cursor-pointer rounded-2xl"
       />
 
       <template #content>

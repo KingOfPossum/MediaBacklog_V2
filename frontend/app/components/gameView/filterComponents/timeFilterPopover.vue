@@ -9,7 +9,7 @@ const { timeRange } = useTimeFilter()
     <UPopover arrow>
       <UButton
         label="Time"
-        class="hover:cursor-pointer"
+        class="hover:cursor-pointer rounded-2xl"
       />
 
       <template #content>

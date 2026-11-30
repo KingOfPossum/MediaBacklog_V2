@@ -23,7 +23,7 @@ const toggleAscending = () => {
       label="Date"
       :icon="currentIcon"
       :color="filterType === 'date' ? 'primary' : 'secondary'"
-      class="hover:cursor-pointer"
+      class="hover:cursor-pointer rounded-2xl"
       @click="toggleAscending"
     />
   </div>
