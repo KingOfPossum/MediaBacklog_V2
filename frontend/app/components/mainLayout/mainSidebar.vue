@@ -42,16 +42,21 @@ const items = ref<NavigationMenuItem[]>([
 </script>
 
 <template>
-  <div class="relative">
+  <aside
+    :class="[
+      'relative shrink-0 h-full transition-all duration-200',
+      isSidebarOpen ? 'w-64' : 'w-0 overflow-hidden'
+    ]"
+  >
     <USidebar
       v-model:open="isSidebarOpen"
       side="left"
       collapsible="offcanvas"
-      class="w-64"
+      class="w-64 h-full"
       :ui="{
-        gap: 'h-[calc(100%-var(--ui-header-height))]',
+        gap: 'h-full',
         container:
-          'w-64 absolute top-(--ui-header-height) bottom-0 h-[calc(100%-var(--ui-header-height))]'
+          'w-64 top-(--ui-header-height) bottom-0 h-[calc(100%-var(--ui-header-height))]'
       }"
     >
       <template #default>
@@ -85,9 +90,9 @@ const items = ref<NavigationMenuItem[]>([
       variant="ghost"
       :class="[
         'fixed top-[calc(50%+var(--ui-header-height)/2)] -translate-y-1/2 z-30 transition-all duration-200 rounded-l-none',
-        isSidebarOpen ? 'left-70' : 'left-6'
+        isSidebarOpen ? 'left-64' : 'left-0'
       ]"
       @click="toggleSidebar"
     />
-  </div>
+  </aside>
 </template>

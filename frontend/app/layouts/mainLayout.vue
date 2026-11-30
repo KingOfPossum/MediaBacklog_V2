@@ -6,9 +6,9 @@ import MainHeader from '~/components/mainLayout/mainHeader.vue'
 <template>
   <div class="flex flex-col h-screen overflow-hidden">
     <MainHeader />
-    <div class="flex flex-1 p-6 overflow-hidden">
+    <div class="flex flex-1 min-w-0 px-20 py-10 overflow-hidden">
       <MainSidebar />
-      <slot />
+      <slot class="flex-1 min-w-0 h-full" />
     </div>
   </div>
 </template>
