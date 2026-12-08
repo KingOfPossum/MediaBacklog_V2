@@ -19,15 +19,18 @@ const props = defineProps<{ game: Game }>()
           @error="() => { this.src='/images/placeholder.jpg' }"
         />
       </div>
-      <div class="flex flex-col gap-7">
+      <div class="flex flex-col gap-10">
         <GameUserInfo :game="game" />
         <TimesToBeatDisplay :game="game" />
+        <!--
         <div class="flex justify-center">
           <MetacritcScoreDisplay />
         </div>
+        >
+        -->
       </div>
     </div>
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 mb-2">
       <UpdateGameModal :game="game" />
       <DeleteGameModal :game-id="game.id" />
     </div>

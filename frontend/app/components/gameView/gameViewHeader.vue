@@ -10,7 +10,7 @@ import TimeSortButton from '~/components/gameView/sortComponents/timeSortButton.
 </script>
 
 <template>
-  <div class="flex flex-row gap-28">
+  <div class="flex flex-row justify-around gap-28">
     <div class="mb-5 flex flex-row gap-5">
       <span class="pt-1">Filter: </span>
       <ConsoleFilterPopover />

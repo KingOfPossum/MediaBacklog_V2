@@ -18,7 +18,9 @@ const items = ref<NavigationMenuItem[]>([
     defaultOpen: true,
     children: [
       {
-        label: 'Library'
+        label: 'Library',
+        active: true,
+        to: '/'
       },
       {
         label: 'Backlog'

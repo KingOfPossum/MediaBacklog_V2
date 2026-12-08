@@ -5,6 +5,8 @@ import MainGamePageContent from '~/components/gamePage/mainGamePageContent.vue'
 
 const { games } = useGames()
 
+const isSidebarOpen = useState<boolean>('sidebarOpen', () => true)
+
 const route = useRoute()
 const id = computed(() => Number(String(route.query.id ?? '')))
 
@@ -20,15 +22,19 @@ const game = computed(() => {
 </script>
 
 <template>
-  <div class="h-full w-full relative">
-    <UButton
-      icon="i-lucide-arrow-left"
-      class="absolute"
-      @click="navigateTo('/')"
-    />
+  <div class="h-full w-full">
     <UContainer
-      class="bg-accented rounded-lg p-5 flex flex-col gap-5 h-full w-full"
+      class="bg-accented rounded-lg p-5 flex flex-col gap-5 h-full w-full relative"
     >
+      <UButton
+        icon="i-lucide-arrow-left"
+        size="xl"
+        :class="[
+          'absolute top-2 transition-all duration-200',
+          isSidebarOpen ? '-left-15' : '-left-22'
+        ]"
+        @click="navigateTo('/')"
+      />
       <div class="flex flex-row flex-1 divide-black divide-x-4 items-start justify-between">
         <MainGamePageContent
           :game="game"
