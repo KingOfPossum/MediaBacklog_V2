@@ -22,7 +22,7 @@ const game = computed(() => {
 </script>
 
 <template>
-  <div class="h-full w-full">
+  <div class="h-full w-full min-w-0">
     <UContainer
       class="bg-accented rounded-lg p-5 flex flex-col gap-5 h-full w-full relative"
     >

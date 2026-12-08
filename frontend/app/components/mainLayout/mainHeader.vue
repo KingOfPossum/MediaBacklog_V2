@@ -17,13 +17,5 @@ const { searchQuery } = searchBar()
         <span>Media Backlog</span>
       </div>
     </template>
-
-    <template #default>
-      <UInput
-        v-model="searchQuery"
-        icon="andrsrxn:search"
-        placeholder="search..."
-      />
-    </template>
   </UHeader>
 </template>

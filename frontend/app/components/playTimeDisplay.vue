@@ -12,7 +12,7 @@ defineProps<{ time: number }>()
       name="akar-icons:clock"
       class="absolute left-2 w-4 h-4"
     />
-    <span class="text-center truncate w-full px-5">
+    <span class="text-center truncate w-full px-2">
       {{ time > 0 ? `${time} hours` : 'N/A' }}
     </span>
   </UBadge>

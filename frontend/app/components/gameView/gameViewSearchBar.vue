@@ -9,5 +9,6 @@ const { searchQuery } = searchBar()
     v-model="searchQuery"
     icon="andrsrxn:search"
     placeholder="search..."
+    class="w-60"
   />
 </template>
