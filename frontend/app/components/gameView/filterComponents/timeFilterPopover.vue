@@ -13,7 +13,7 @@ const { timeRange } = useTimeFilter()
       />
 
       <template #content>
-        <div class="w-33">
+        <div class="w-35">
           <div class="p-2">
             <USlider
               v-model="timeRange"

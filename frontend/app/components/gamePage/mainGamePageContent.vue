@@ -1,17 +1,33 @@
 <script setup lang="ts">
 const props = defineProps<{ game: Game }>()
+
+const descriptionOpen = ref(false)
 </script>
 
 <template>
-  <div class="h-full flex flex-col gap-5 flex-1">
+  <div class="h-full flex flex-col gap-5 flex-1 min-w-0">
     <h1 class="underline font-bold text-2xl">
       {{ game.name }}
     </h1>
-    <UContainer class="bg-blue-950 rounded-lg outline outline-black flex flex-col gap-2 p-2">
-      <h1 class="font-bold uppercase text-center">
-        Description
-      </h1>
-      <p>{{ game.summary }}</p>
+    <UContainer class="bg-blue-950 rounded-lg outline outline-black p-2 relative">
+      <div class="flex flex-col gap-2">
+        <h1 class="font-bold uppercase text-center">
+          Description
+        </h1>
+        <p
+          :class="descriptionOpen ? 'line-clamp-none' : 'line-clamp-5'"
+        >
+          {{ game.summary }}
+        </p>
+      </div>
+      <div class="flex flex-row justify-center">
+        <UButton
+          variant="ghost"
+          :icon="descriptionOpen ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+          class="relative -bottom-6 text-white"
+          @click="descriptionOpen = !descriptionOpen"
+        />
+      </div>
     </UContainer>
     <div class="flex flex-row justify-between">
       <div>
