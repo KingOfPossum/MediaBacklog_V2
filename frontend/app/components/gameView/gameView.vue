@@ -20,7 +20,7 @@ onMounted(async () => {
 <template>
   <UContainer class="w-full h-full min-w-0 flex flex-1 flex-col bg-accented rounded-lg p-5 relative">
     <GameViewHeader />
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-5 gap-y-5 auto-rows-max overflow-y-auto scrollbar-gutter-both scrollbar-thumb-gray-400 flex-1 p-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-5 gap-y-5 auto-rows-max overflow-y-auto flex-1 p-6 mt-5 mask-[linear-gradient(to_bottom,transparent,black_24px,black_calc(100%-32px),transparent)]">
       <div
         v-for="game in filteredGames"
         :key="game.id"

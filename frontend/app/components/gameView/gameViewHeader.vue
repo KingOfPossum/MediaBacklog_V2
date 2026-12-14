@@ -10,7 +10,8 @@ import TimeSortButton from '~/components/gameView/sortComponents/timeSortButton.
 </script>
 
 <template>
-  <div class="flex flex-row justify-around gap-10">
+  <div class="flex flex-wrap items-center justify-between gap-4 w-full">
+    <!--
     <div class="mb-5 flex flex-row gap-5">
       <span class="pt-1">Filter: </span>
       <ConsoleFilterPopover />
@@ -18,14 +19,62 @@ import TimeSortButton from '~/components/gameView/sortComponents/timeSortButton.
       <TimeFilterPopover />
       <RatingFilterPopover />
     </div>
-    <div>
+    -->
+    <div class="flex items-center gap-5">
+      <UPopover
+        arrow
+        :content="{
+          align: 'start'
+        }"
+      >
+        <UButton
+          label="Filter"
+          class="rounded-2xl"
+        />
+
+        <template #content>
+          <div class="flex flex-row gap-5 p-2">
+            <ConsoleFilterPopover />
+            <StatusFilterPopover />
+            <TimeFilterPopover />
+            <RatingFilterPopover />
+          </div>
+        </template>
+      </UPopover>
+
+      <UPopover
+        arrow
+        :content="{
+          align: 'start'
+        }"
+      >
+        <UButton
+          label="Sort"
+          class="rounded-2xl"
+        />
+
+        <template #content>
+          <div class="flex flex-row gap-5 p-2">
+            <DateSortButton />
+            <RatingSortButton />
+            <TimeSortButton />
+          </div>
+        </template>
+      </UPopover>
+    </div>
+
+    <div class="w-30 sm:w-60 md:w-80 lg:w-100 xl:w-120">
       <GameViewSearchBar />
     </div>
+
+    <div />
+    <!--
     <div class="mb-5 flex flex-row gap-5">
       <span class="pt-1">Sort: </span>
       <DateSortButton />
       <RatingSortButton />
       <TimeSortButton />
     </div>
+    -->
   </div>
 </template>
