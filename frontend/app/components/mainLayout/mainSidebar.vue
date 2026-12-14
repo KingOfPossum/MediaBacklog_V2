@@ -10,7 +10,7 @@ const toggleSidebar = () => {
 const items = ref<NavigationMenuItem[]>([
   {
     label: 'Home',
-    icon: 'i-lucide-home'
+    icon: 'i-ui-home'
   },
   {
     label: 'Games',

@@ -24,5 +24,14 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
+  },
+
+  icon: {
+    customCollections: [
+      {
+        prefix: 'ui',
+        dir: './app/icons/ui'
+      }
+    ]
   }
 })

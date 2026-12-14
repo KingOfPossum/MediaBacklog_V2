@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { searchBar } from '~/composables/searchBar.ts'
 
-const { searchQuery } = searchBar()
+const iconSrc = ref('/ProfilePicture.svg')
+
+const normalSrc = '/ProfilePicture.svg'
+const hoverSrc = '/ProfilePictureHover.svg'
 </script>
 
 <template>
@@ -13,7 +16,12 @@ const { searchQuery } = searchBar()
   >
     <template #title>
       <div class="flex items-center gap-3">
-        <img src="/ProfilePicture.svg" class="w-20 h-20" />
+        <img
+          :src="iconSrc"
+          class="w-20 h-20"
+          @mouseenter="iconSrc = hoverSrc"
+          @mouseleave="iconSrc = normalSrc"
+        />
         <span>Media Backlog</span>
       </div>
     </template>
