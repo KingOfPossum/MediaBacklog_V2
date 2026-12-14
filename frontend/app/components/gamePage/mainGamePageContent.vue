@@ -2,6 +2,7 @@
 const props = defineProps<{ game: Game }>()
 
 const descriptionOpen = ref(false)
+const descriptionTooLong = ref(props.game.summary.length > 250)
 </script>
 
 <template>
@@ -15,12 +16,15 @@ const descriptionOpen = ref(false)
           Description
         </h1>
         <p
-          :class="descriptionOpen ? 'line-clamp-none' : 'line-clamp-5'"
+          :class="descriptionOpen ? 'line-clamp-none' : 'line-clamp-4'"
         >
           {{ game.summary }}
         </p>
       </div>
-      <div class="flex flex-row justify-center">
+      <div
+        v-if="descriptionTooLong"
+        class="flex flex-row justify-center"
+      >
         <UButton
           variant="ghost"
           :icon="descriptionOpen ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
