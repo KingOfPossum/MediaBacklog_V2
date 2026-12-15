@@ -38,7 +38,7 @@ const removeGame = async () => {
     <UButton
       label="Delete Game"
       color="error"
-      icon="ep:delete-filled"
+      icon="i-ui-delete"
       class="rounded-full"
       @click="open=true"
     />

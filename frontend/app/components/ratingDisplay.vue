@@ -12,24 +12,24 @@ const getRatingIcon = (gameRating: number, iconNum: number) => {
   const upperBounds = iconNum * 5
 
   if (gameRating - 1 < lowerBounds) {
-    return '/ratingIcons/star_empty.svg'
+    return '/ratingIcons/star_empty.png'
   }
 
   if (gameRating - 1 >= upperBounds) {
-    return '/ratingIcons/star_full.svg'
+    return '/ratingIcons/star_full.png'
   }
 
   switch ((gameRating - 1) % 5) {
     case 1:
-      return '/ratingIcons/star_one_quarter.svg'
+      return 'i-ui-star-empty'
     case 2:
-      return '/ratingIcons/star_half.svg'
+      return 'i-ui-star-empty'
     case 3:
-      return '/ratingIcons/star_three_quarter.svg'
+      return 'i-ui-star-empty'
     case 4:
-      return '/ratingIcons/star_full.svg'
+      return '/ratingIcons/star_full.png'
     default:
-      return '/ratingIcons/star_empty.svg'
+      return '/ratingIcons/star_empty.png'
   }
 }
 
@@ -47,7 +47,7 @@ const handleStarClick = (i: number) => {
   <div>
     <div
       v-if="selectable"
-      class="flex flex-row"
+      class="flex flex-row gap-0.5"
       @mouseleave="hoverRating=null"
     >
       <img
@@ -55,19 +55,21 @@ const handleStarClick = (i: number) => {
         :key="i"
         :src="showSelectedRating(i)"
         alt=""
-        class="hover:scale-120 transition-transform"
+        class="hover:scale-120 transition-transform [image-rendering:pixelated]"
         @mouseenter="hoverRating = i * 5"
         @click="handleStarClick(i)"
       >
     </div>
     <div
       v-else
-      class="flex flex-row"
+      class="mt-1 flex flex-row gap-0.5"
     >
       <img
         v-for="i in 5"
         :key="i"
         :src="getRatingIcon(rating, i)"
+        alt=""
+        class="[image-rendering:pixelated]"
       >
     </div>
   </div>

@@ -14,7 +14,7 @@ const items = ref<NavigationMenuItem[]>([
   },
   {
     label: 'Games',
-    icon: 'i-lucide-gamepad-2',
+    icon: 'i-ui-games',
     defaultOpen: true,
     children: [
       {
@@ -29,7 +29,7 @@ const items = ref<NavigationMenuItem[]>([
   },
   {
     label: 'Books',
-    icon: 'i-lucide-book',
+    icon: 'i-ui-books',
     defaultOpen: true,
     children: [
       {

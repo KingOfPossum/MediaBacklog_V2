@@ -7,7 +7,7 @@ const { searchQuery } = searchBar()
 <template>
   <UInput
     v-model="searchQuery"
-    icon="andrsrxn:search"
+    icon="i-ui-search"
     placeholder="search..."
   />
 </template>
