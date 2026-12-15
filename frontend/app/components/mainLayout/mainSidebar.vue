@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
 
+const isSidebarOpen = useState<boolean>('sidebarOpen', () => true)
+
+const toggleSidebar = () => {
+  isSidebarOpen.value = !isSidebarOpen.value
+}
+
 const items = ref<NavigationMenuItem[]>([
   {
     label: 'Home',
-    icon: 'i-lucide-home'
+    icon: 'i-ui-home'
   },
   {
     label: 'Games',
-    icon: 'i-lucide-gamepad-2',
+    icon: 'i-ui-games',
     defaultOpen: true,
     children: [
       {
-        label: 'Library'
+        label: 'Library',
+        active: true,
+        to: '/'
       },
       {
         label: 'Backlog'
@@ -21,7 +29,7 @@ const items = ref<NavigationMenuItem[]>([
   },
   {
     label: 'Books',
-    icon: 'i-lucide-book',
+    icon: 'i-ui-books',
     defaultOpen: true,
     children: [
       {
@@ -36,13 +44,21 @@ const items = ref<NavigationMenuItem[]>([
 </script>
 
 <template>
-  <div>
+  <aside
+    :class="[
+      'relative shrink-0 h-full transition-all duration-200',
+      isSidebarOpen ? 'w-64' : 'w-0 overflow-hidden'
+    ]"
+  >
     <USidebar
+      v-model:open="isSidebarOpen"
       side="left"
+      collapsible="offcanvas"
+      class="w-64 h-full"
       :ui="{
-        gap: 'h-[calc(100%-var(--ui-header-height))]',
+        gap: 'h-full',
         container:
-          'absolute top-(--ui-header-height) bottom-0 h-[calc(100%-var(--ui-header-height))]'
+          'w-64 top-(--ui-header-height) bottom-0 h-[calc(100%-var(--ui-header-height))]'
       }"
     >
       <template #default>
@@ -59,12 +75,26 @@ const items = ref<NavigationMenuItem[]>([
       </template>
 
       <template #footer>
-        <UAvatar
-          src="/ProfilePicture.svg"
-          size="2xl"
-        />
-        <span class="pl-10">Profile</span>
+        <div
+          class="flex items-center gap-3"
+        >
+          <UAvatar
+            src="/ProfilePicture.svg"
+            size="2xl"
+          />
+          <span>Profile</span>
+        </div>
       </template>
     </USidebar>
-  </div>
+
+    <UButton
+      :icon="isSidebarOpen ? 'i-lucide-chevron-left' : 'i-lucide-chevron-right'"
+      variant="ghost"
+      :class="[
+        'fixed top-[calc(50%+var(--ui-header-height)/2)] -translate-y-1/2 z-30 transition-all duration-200 rounded-l-none',
+        isSidebarOpen ? 'left-64' : 'left-0'
+      ]"
+      @click="toggleSidebar"
+    />
+  </aside>
 </template>

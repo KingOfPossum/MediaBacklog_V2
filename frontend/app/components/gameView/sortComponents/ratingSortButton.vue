@@ -23,7 +23,7 @@ const toggleAscending = () => {
       label="Rating"
       :icon="currentIcon"
       :color="filterType === 'rating' ? 'primary' : 'secondary'"
-      class="hover:cursor-pointer"
+      class="hover:cursor-pointer rounded-2xl"
       @click="toggleAscending"
     />
   </div>

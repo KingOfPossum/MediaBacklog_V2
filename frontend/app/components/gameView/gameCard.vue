@@ -2,7 +2,7 @@
 import type { Game } from '~/types/game'
 import PlayTimeDisplay from '~/components/playTimeDisplay.vue'
 import ConsolesDisplay from '~/components/consolesDisplay.vue'
-import RatingDisplay from "~/components/ratingDisplay.vue";
+import RatingDisplay from '~/components/ratingDisplay.vue'
 
 defineProps<{ game: Game }>()
 </script>
@@ -11,7 +11,7 @@ defineProps<{ game: Game }>()
   <UCard
     :ui="{ title: 'truncate' }"
     :title="game.name"
-    class="hover:scale-110 hover:cursor-pointer transition-transform duration-400 delay-50 h-full"
+    class="hover:scale-110 hover:cursor-pointer transition-transform duration-400 delay-50 h-full w-full min-w-60 max-w-90"
     @click="navigateTo({ path: '/game', query: { id: game.id } })"
   >
     <div class="flex flex-row gap-2">

@@ -4,10 +4,16 @@ defineProps<{ time: number }>()
 
 <template>
   <UBadge
-    :label="time > 0 ? `${time} hours` : 'No information'"
-    :color="time > 0 ? 'primary' : 'error'"
     variant="subtle"
-    icon="akar-icons:clock"
-    class="rounded-xl font-bold"
-  />
+    :color="time > 0 ? 'primary' : 'error'"
+    class="relative rounded-xl font-bold max-w-30 justify-center"
+  >
+    <UIcon
+      name="i-ui-time"
+      class="absolute left-2 w-4 h-4"
+    />
+    <span class="text-center truncate w-full px-2">
+      {{ time > 0 ? `${time}h` : 'N/A' }}
+    </span>
+  </UBadge>
 </template>

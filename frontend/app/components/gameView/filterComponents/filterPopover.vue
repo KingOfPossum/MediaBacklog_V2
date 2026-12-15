@@ -16,7 +16,7 @@ const uncheckAll = () => {
     <UPopover arrow>
       <UButton
         :label="label"
-        class="hover:cursor-pointer"
+        class="hover:cursor-pointer rounded-2xl"
       />
 
       <template #content>

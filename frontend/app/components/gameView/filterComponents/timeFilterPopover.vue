@@ -9,11 +9,11 @@ const { timeRange } = useTimeFilter()
     <UPopover arrow>
       <UButton
         label="Time"
-        class="hover:cursor-pointer"
+        class="hover:cursor-pointer rounded-2xl"
       />
 
       <template #content>
-        <div class="w-33">
+        <div class="w-35">
           <div class="p-2">
             <USlider
               v-model="timeRange"
