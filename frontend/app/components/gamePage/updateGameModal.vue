@@ -41,7 +41,7 @@ console.log(getStatusNames())
   >
     <UButton
       label="Edit entry"
-      icon="akar-icons:edit"
+      icon="i-ui-edit"
       class="rounded-full"
     />
 
