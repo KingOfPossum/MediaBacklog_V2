@@ -1,6 +1,5 @@
 <script setup lang="ts">
-
-import GameWindow from "~/components/404Page/duckGame/gameWindow.vue";
+import GameWindow from '~/components/404Page/duckGame/gameWindow.vue'
 </script>
 
 <template>
