@@ -13,6 +13,10 @@ let groundOffset = 0
 
 let playerImg: HTMLImageElement
 
+let animationTimer = 0
+let nextAnimationFrame = 2
+let currentAnimationFrame = 1
+
 const playStatus = ref<'Playing' | 'Not Playing' | 'Game Over'>('Not Playing')
 const score = ref<number>(0)
 const highscore = ref<number>(0)
@@ -94,7 +98,7 @@ const startGame = () => {
   groundOffset = 0
 
   playerImg = new Image()
-  playerImg.src = '/duckGame/duck.png'
+  playerImg.src = '/duckGame/duck_run_1.png'
 
   player = createPlayer()
 
@@ -144,7 +148,7 @@ const loop = () => {
     minNextObstacleTime -= 3
   }
 
-  player.onGround = player.y <= GROUND_Y
+  player.onGround = player.y <= GROUND_Y - 5
 
   if (!player.onGround) {
     player.velY -= 1.5
@@ -183,9 +187,6 @@ const loop = () => {
 }
 
 const renderGame = () => {
-  // Render player
-  ctx.drawImage(playerImg, player.x, HEIGHT - player.y - player.size, 64, 64)
-
   // Render ground
   ctx.fillStyle = 'white'
   ctx.fillRect(0, HEIGHT - GROUND_Y, WIDTH, 1)
@@ -198,6 +199,21 @@ const renderGame = () => {
   ctx.fillStyle = 'green'
   for (let i = 0; i < obstacles.length; i++) {
     ctx.fillRect(obstacles[i].x, HEIGHT - obstacles[i].y - obstacles[i].h, obstacles[i].w, obstacles[i].h)
+  }
+
+  // Render player
+  ctx.drawImage(playerImg, player.x, HEIGHT - player.y - player.size, 64, 64)
+
+  if (player.onGround) {
+    animationTimer += 1
+    if (animationTimer > nextAnimationFrame) {
+      currentAnimationFrame = currentAnimationFrame % 4 + 1
+      animationTimer = 0
+      playerImg.src = `/duckGame/duck_run_${currentAnimationFrame}.png`
+    }
+  } else {
+    animationTimer = 0
+    playerImg.src = '/duckGame/duck_jump.png'
   }
 }
 
@@ -235,16 +251,6 @@ const checkForCollision = (obstacle: Obstacle) => {
             />
             <span class="font-semibold">Duck Game</span>
           </div>
-
-          <div>
-            <UButton
-              icon="i-ui-play"
-              variant="subtle"
-              :disabled="playStatus === 'Playing'"
-              @click="startGame"
-            />
-          </div>
-
           <div class="flex items-center gap-2">
             <UBadge
               variant="soft"
@@ -263,7 +269,7 @@ const checkForCollision = (obstacle: Obstacle) => {
       <div class="relative flex justify-center">
         <div
           :class="[
-            'absolute top-0 w-full h-full transition-all duration-500 bg-black',
+            'absolute top-0 w-full h-full transition-all duration-500 bg-black rounded-lg',
             playStatus === 'Game Over' ? 'opacity-25' : 'opacity-0']"
         />
         <div
@@ -274,8 +280,12 @@ const checkForCollision = (obstacle: Obstacle) => {
             GAME OVER
           </div>
           <UButton
-            label="Restart"
-            class="mt-5"
+            icon="i-ui-reload"
+            variant="ghost"
+            class="mt-10 items-center justify-center size-16"
+            :ui="{
+              leadingIcon: 'size-16'
+            }"
             @click="startGame()"
           />
           <div
@@ -284,6 +294,20 @@ const checkForCollision = (obstacle: Obstacle) => {
           >
             NEW HIGHSCORE!!!
           </div>
+        </div>
+        <div
+          v-else-if="playStatus === 'Not Playing'"
+          class="absolute w-full h-full z-10 flex justify-center items-center"
+        >
+          <UButton
+            icon="i-ui-play"
+            variant="ghost"
+            class="size-16 items-center justify-center"
+            :ui="{
+              leadingIcon: 'size-16'
+            }"
+            @click="startGame"
+          />
         </div>
         <canvas
           ref="gameWindow"

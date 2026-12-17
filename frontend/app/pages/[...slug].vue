@@ -14,11 +14,16 @@ import GameWindow from '~/components/404Page/duckGame/gameWindow.vue'
     </div>
     <GameWindow />
     <div class="flex flex-row justify-center">
-      <UButton
-        label="Back to Home"
-        class="w-80 h-20 inline-flex items-center justify-center text-2xl"
+      <button
+        class="inline-flex items-center justify-center"
         @click="navigateTo('/')"
-      />
+      >
+        <img
+          src="/duckGame/back_button.png"
+          alt="Back To Home"
+          class="size-48 [image-rendering:pixelated] hover:opacity-75 active:opacity-50"
+        >
+      </button>
     </div>
   </div>
 </template>
