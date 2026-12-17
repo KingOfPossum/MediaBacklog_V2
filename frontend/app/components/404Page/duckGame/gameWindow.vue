@@ -13,9 +13,10 @@ let groundOffset = 0
 
 let playerImg: HTMLImageElement
 
-const playStatus = ref<'Playing' | 'Not Playing'>('Not Playing')
+const playStatus = ref<'Playing' | 'Not Playing' | 'Game Over'>('Not Playing')
 const score = ref<number>(0)
 const highscore = ref<number>(0)
+const newHighscore = ref<boolean>(false)
 
 let player = null
 
@@ -87,7 +88,10 @@ const startGame = () => {
   ctx.imageSmoothingEnabled = false
 
   playStatus.value = 'Playing'
+  newHighscore.value = false
   score.value = 0
+
+  groundOffset = 0
 
   playerImg = new Image()
   playerImg.src = '/duckGame/duck.png'
@@ -95,6 +99,13 @@ const startGame = () => {
   player = createPlayer()
 
   obstacles = []
+
+  obstacleTimer = 0
+  nextObstacleTime = 1000
+  minNextObstacleTime = 750
+  maxNextObstacleTime = 3000
+
+  obstacleSpeed = 6
 
   interval = setInterval(loop, dt)
 }
@@ -155,9 +166,10 @@ const loop = () => {
     }
 
     if (obstacles[i] && checkForCollision(obstacles[i])) {
-      playStatus.value = 'Not Playing'
+      playStatus.value = 'Game Over'
       if (score.value > highscore.value) {
         highscore.value = score.value
+        newHighscore.value = true
         localStorage.setItem('highscore', String(highscore.value))
       }
       clearInterval(interval)
@@ -249,11 +261,35 @@ const checkForCollision = (obstacle: Obstacle) => {
       </template>
 
       <div class="relative flex justify-center">
+        <div
+          :class="[
+            'absolute top-0 w-full h-full transition-all duration-500 bg-black',
+            playStatus === 'Game Over' ? 'opacity-25' : 'opacity-0']"
+        />
+        <div
+          v-if="playStatus === 'Game Over'"
+          class="absolute w-full h-full z-10"
+        >
+          <div class="pt-10 text-3xl text-primary">
+            GAME OVER
+          </div>
+          <UButton
+            label="Restart"
+            class="mt-5"
+            @click="startGame()"
+          />
+          <div
+            v-if="newHighscore"
+            class="pt-5 text-xs text-white"
+          >
+            NEW HIGHSCORE!!!
+          </div>
+        </div>
         <canvas
           ref="gameWindow"
           :width="WIDTH"
           :height="HEIGHT"
-          class="w-full h-auto border border-default bg-elevated rounded-lg [image-rendering:pixelated]"
+          class="w-full h-auto border border-default bg-elevated  rounded-lg [image-rendering:pixelated]"
         />
       </div>
     </UCard>
