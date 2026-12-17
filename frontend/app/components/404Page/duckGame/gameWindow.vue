@@ -9,20 +9,15 @@ const dt = 1000 / 30
 const WIDTH = 500
 const HEIGHT = 200
 const GROUND_Y = 30
+let groundOffset = 0
 
 let playerImg: HTMLImageElement
 
 const playStatus = ref<'Playing' | 'Not Playing'>('Not Playing')
 const score = ref<number>(0)
+const highscore = ref<number>(0)
 
-const player = {
-  size: 64,
-  x: 0,
-  y: 30,
-  velY: 0,
-  onGround: false,
-  img: null
-}
+let player = null
 
 let key: string | null = null
 
@@ -33,11 +28,14 @@ interface Obstacle {
   w: number
 }
 
-const obstacles: Obstacle[] = []
+let obstacles: Obstacle[] = []
 
 let obstacleTimer = 0
 let nextObstacleTime = 1000
-let obstacleSpeed = 4
+let minNextObstacleTime = 750
+let maxNextObstacleTime = 3000
+
+let obstacleSpeed = 6
 let objectToDestroy = -1
 
 const handleKeyDown = (e: KeyboardEvent) => {
@@ -49,8 +47,12 @@ const handleKeyUp = (_e: KeyboardEvent) => {
 }
 
 onMounted(() => {
-  window.addEventListener('keydown', handleKeyDown)
+  const savedHighscore = localStorage.getItem('highscore')
+  if (savedHighscore) {
+    highscore.value = Number(savedHighscore)
+  }
 
+  window.addEventListener('keydown', handleKeyDown)
   window.addEventListener('keyup', handleKeyUp)
 })
 
@@ -63,6 +65,17 @@ onBeforeUnmount(() => {
   }
 })
 
+const createPlayer = () => {
+  return {
+    size: 64,
+    x: 10,
+    y: 30,
+    velY: 0,
+    onGround: false,
+    img: null
+  }
+}
+
 const startGame = () => {
   ctx = gameWindow.value?.getContext('2d')
 
@@ -74,46 +87,62 @@ const startGame = () => {
   ctx.imageSmoothingEnabled = false
 
   playStatus.value = 'Playing'
+  score.value = 0
 
   playerImg = new Image()
   playerImg.src = '/duckGame/duck.png'
+
+  player = createPlayer()
+
+  obstacles = []
 
   interval = setInterval(loop, dt)
 }
 
 const loop = () => {
+  if (playStatus.value !== 'Playing') {
+    return
+  }
+
   clearScreen()
   renderGame()
 
   score.value += 1
 
   obstacleTimer += dt
+  obstacleSpeed += 0.005
+
+  groundOffset += obstacleSpeed
 
   if (obstacleTimer >= nextObstacleTime) {
-    const height = Math.floor(Math.random() * 60) + 40
+    const height = Math.floor(Math.random() * 30) + 20
 
     obstacles.push({
-      x: WIDTH - 50,
-      y: HEIGHT - GROUND_Y - height,
+      x: WIDTH,
+      y: GROUND_Y,
       w: 20,
       h: height
     })
 
     obstacleTimer = 0
-    nextObstacleTime = (Math.floor(Math.random() * 15) + 10) * 100
-    console.log(nextObstacleTime)
+    nextObstacleTime = (Math.floor(Math.random() * (maxNextObstacleTime - minNextObstacleTime)) + minNextObstacleTime)
+
+    if (maxNextObstacleTime > minNextObstacleTime) {
+      maxNextObstacleTime -= 40
+    }
+    minNextObstacleTime -= 3
   }
 
   player.onGround = player.y <= GROUND_Y
 
   if (!player.onGround) {
-    player.velY -= 1
+    player.velY -= 1.5
   } else {
     player.velY = 0
   }
 
   if (key === ' ' && player.onGround) {
-    player.velY = 12
+    player.velY = 15
   }
 
   player.y += player.velY
@@ -124,14 +153,21 @@ const loop = () => {
     if (obstacles[i].x < 0 - obstacles[i].w) {
       objectToDestroy = i
     }
+
+    if (obstacles[i] && checkForCollision(obstacles[i])) {
+      playStatus.value = 'Not Playing'
+      if (score.value > highscore.value) {
+        highscore.value = score.value
+        localStorage.setItem('highscore', String(highscore.value))
+      }
+      clearInterval(interval)
+    }
   }
 
   if (objectToDestroy != -1) {
     obstacles.splice(objectToDestroy, 1)
     objectToDestroy = -1
   }
-
-  console.log(obstacles)
 }
 
 const renderGame = () => {
@@ -142,9 +178,14 @@ const renderGame = () => {
   ctx.fillStyle = 'white'
   ctx.fillRect(0, HEIGHT - GROUND_Y, WIDTH, 1)
 
-  ctx.fillStyle = 'primary'
+  for (let x = -Math.floor(groundOffset % 40); x < WIDTH; x += 40) {
+    ctx.fillRect(x, HEIGHT - GROUND_Y + 6, 6, 2)
+    ctx.fillRect(x + 13, HEIGHT - GROUND_Y + 11, 5, 2)
+  }
+
+  ctx.fillStyle = 'green'
   for (let i = 0; i < obstacles.length; i++) {
-    ctx.fillRect(obstacles[i].x, obstacles[i].y, obstacles[i].w, obstacles[i].h)
+    ctx.fillRect(obstacles[i].x, HEIGHT - obstacles[i].y - obstacles[i].h, obstacles[i].w, obstacles[i].h)
   }
 }
 
@@ -157,6 +198,16 @@ const clearScreen = () => {
   }
 
   ctx.clearRect(0, 0, WIDTH, HEIGHT)
+}
+
+const checkForCollision = (obstacle: Obstacle) => {
+  const pad = 4
+  return (
+    player.x + pad < obstacle.x + obstacle.w - pad
+    && player.x + player.size - pad > obstacle.x + pad
+    && player.y + pad < obstacle.y + obstacle.h - pad
+    && player.y + player.size - pad > obstacle.y + pad
+  )
 }
 </script>
 
@@ -186,9 +237,8 @@ const clearScreen = () => {
             <UBadge
               variant="soft"
               color="neutral"
-            >
-              HIGHSCORE: 00000
-            </UBadge>
+              :label="`HIGHSCORE : ${String(highscore).padStart(5, '0')}`"
+            />
             <UBadge
               variant="soft"
               color="primary"
