@@ -11,7 +11,17 @@ const HEIGHT = 200
 const GROUND_Y = 30
 let groundOffset = 0
 
+let audio: HTMLAudioElement
+
 let playerImg: HTMLImageElement
+let sunImg: HTMLImageElement
+let cloudImg: HTMLImageElement
+let obstacleImg: HTMLImageElement
+let obstacleLargeImg: HTMLImageElement
+
+let cloudOffset = 0
+let sunXOffset = 0
+let sunYOffset = 0
 
 let animationTimer = 0
 let nextAnimationFrame = 2
@@ -26,11 +36,17 @@ let player = null
 
 let key: string | null = null
 
+enum ObstacleType {
+  middle = 0,
+  large = 1
+}
+
 interface Obstacle {
   x: number
   y: number
   h: number
   w: number
+  type: ObstacleType
 }
 
 let obstacles: Obstacle[] = []
@@ -41,9 +57,15 @@ let minNextObstacleTime = 750
 let maxNextObstacleTime = 3000
 
 let obstacleSpeed = 6
+const maxObstacleSpeed = 10
 let objectToDestroy = -1
 
+let gameOver = false
+
 const handleKeyDown = (e: KeyboardEvent) => {
+  if (e.key === ' ') {
+    e.preventDefault()
+  }
   key = e.key
 }
 
@@ -91,14 +113,31 @@ const startGame = () => {
 
   ctx.imageSmoothingEnabled = false
 
+  gameOver = false
+
   playStatus.value = 'Playing'
   newHighscore.value = false
   score.value = 0
 
   groundOffset = 0
+  sunXOffset = 0
+  sunYOffset = 0
+  cloudOffset = 0
+
+  audio = new Audio()
+  audio.src = '/duckGame/jump.wav'
 
   playerImg = new Image()
+  sunImg = new Image()
+  cloudImg = new Image()
+  obstacleImg = new Image()
+  obstacleLargeImg = new Image()
+
   playerImg.src = '/duckGame/duck_run_1.png'
+  sunImg.src = '/duckGame/sun.png'
+  cloudImg.src = '/duckGame/cloud.png'
+  obstacleImg.src = '/duckGame/cactus.png'
+  obstacleLargeImg.src = '/duckGame/cactus_large.png'
 
   player = createPlayer()
 
@@ -122,21 +161,43 @@ const loop = () => {
   clearScreen()
   renderGame()
 
+  if (gameOver) {
+    playStatus.value = 'Game Over'
+    if (score.value > highscore.value) {
+      highscore.value = score.value
+      newHighscore.value = true
+      localStorage.setItem('highscore', String(highscore.value))
+    }
+    clearInterval(interval)
+  }
+
   score.value += 1
 
   obstacleTimer += dt
-  obstacleSpeed += 0.005
+
+  if (obstacleSpeed < maxObstacleSpeed) {
+    obstacleSpeed += 0.005
+  }
 
   groundOffset += obstacleSpeed
+  cloudOffset += 1
+  sunXOffset -= 0.5
+
+  if (sunXOffset > -((WIDTH + 200) / 2)) {
+    sunYOffset -= 0.12
+  } else {
+    sunYOffset += 0.12
+  }
 
   if (obstacleTimer >= nextObstacleTime) {
-    const height = Math.floor(Math.random() * 30) + 20
+    const type = Math.floor(Math.random() * 2)
 
     obstacles.push({
       x: WIDTH,
       y: GROUND_Y,
-      w: 20,
-      h: height
+      w: ((type === 0) ? 20 : 21) * 1.5,
+      h: ((type === 0) ? 25 : 32) * 1.5,
+      type: type
     })
 
     obstacleTimer = 0
@@ -158,6 +219,7 @@ const loop = () => {
 
   if (key === ' ' && player.onGround) {
     player.velY = 15
+    audio.play()
   }
 
   player.y += player.velY
@@ -170,13 +232,10 @@ const loop = () => {
     }
 
     if (obstacles[i] && checkForCollision(obstacles[i])) {
-      playStatus.value = 'Game Over'
-      if (score.value > highscore.value) {
-        highscore.value = score.value
-        newHighscore.value = true
-        localStorage.setItem('highscore', String(highscore.value))
-      }
-      clearInterval(interval)
+      gameOver = true
+      playerImg.src = '/duckGame/duck_dead.png'
+      audio.src = '/duckGame/game_over.wav'
+      audio.play()
     }
   }
 
@@ -196,10 +255,18 @@ const renderGame = () => {
     ctx.fillRect(x + 13, HEIGHT - GROUND_Y + 11, 5, 2)
   }
 
-  ctx.fillStyle = 'green'
   for (let i = 0; i < obstacles.length; i++) {
-    ctx.fillRect(obstacles[i].x, HEIGHT - obstacles[i].y - obstacles[i].h, obstacles[i].w, obstacles[i].h)
+    if (obstacles[i].type === ObstacleType.middle) {
+      ctx.drawImage(obstacleImg, obstacles[i].x, HEIGHT - obstacles[i].y - obstacles[i].h, obstacles[i].w, obstacles[i].h)
+    } else if (obstacles[i].type === ObstacleType.large) {
+      ctx.drawImage(obstacleLargeImg, obstacles[i].x, HEIGHT - obstacles[i].y - obstacles[i].h, obstacles[i].w, obstacles[i].h)
+    }
   }
+
+  ctx.drawImage(sunImg, (WIDTH + 50 + sunXOffset), 100 + sunYOffset, 32, 32)
+  ctx.drawImage(cloudImg, (100 + cloudOffset) % (WIDTH + WIDTH / 2) - 64, 70, 64, 32)
+  ctx.drawImage(cloudImg, (400 + cloudOffset) % (WIDTH + WIDTH / 2) - 64 * 1.5, 30, 64 * 1.5, 32 * 1.5)
+  ctx.drawImage(cloudImg, (280 + cloudOffset) % (WIDTH + WIDTH / 2) - 64 * 0.8, 40, 64 * 0.8, 32 * 0.8)
 
   // Render player
   ctx.drawImage(playerImg, player.x, HEIGHT - player.y - player.size, 64, 64)
@@ -229,7 +296,7 @@ const clearScreen = () => {
 }
 
 const checkForCollision = (obstacle: Obstacle) => {
-  const pad = 4
+  const pad = 8
   return (
     player.x + pad < obstacle.x + obstacle.w - pad
     && player.x + player.size - pad > obstacle.x + pad
@@ -270,7 +337,7 @@ const checkForCollision = (obstacle: Obstacle) => {
         <div
           :class="[
             'absolute top-0 w-full h-full transition-all duration-500 bg-black rounded-lg',
-            playStatus === 'Game Over' ? 'opacity-25' : 'opacity-0']"
+            playStatus === 'Game Over' ? 'opacity-40' : 'opacity-0']"
         />
         <div
           v-if="playStatus === 'Game Over'"
