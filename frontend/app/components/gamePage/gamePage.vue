@@ -35,10 +35,15 @@ const game = computed(() => {
         ]"
         @click="navigateTo('/')"
       />
-      <div class="flex flex-row flex-1 divide-black divide-x-4 items-start justify-between">
+      <div class="flex flex-row flex-1 items-start justify-between">
         <MainGamePageContent
           :game="game"
           class="pr-5"
+        />
+        <USeparator
+          orientation="vertical"
+          type="solid"
+          size="md"
         />
         <SideGamePageContent
           :game="game"
