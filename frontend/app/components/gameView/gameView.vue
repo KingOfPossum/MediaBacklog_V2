@@ -4,6 +4,7 @@ import AddGameModal from '~/components/gameView/addGameModal.vue'
 
 import { useGamesFilter } from '~/composables/gamesFilter.ts'
 import { useGames } from '~/data/games.ts'
+import {games} from "~/data/testGames.ts";
 
 const { filteredGames } = useGamesFilter()
 const { loadGames } = useGames()

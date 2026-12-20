@@ -8,6 +8,7 @@ extern "C" {
 char *get_new_game_func(char *json);
 char *remove_game_func(char *json);
 char *update_game_func(char *json);
+char *update_review_func(char *json);
 
 char *get_game_func(char *request);
 char *get_library_func(char *request);

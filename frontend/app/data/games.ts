@@ -25,6 +25,7 @@ export const useGames = () => {
         completionistLength: game['game_infos']['completionist_length'] > 0 ? Math.trunc(game['game_infos']['completionist_length'] / 3600) : -1,
         consoles: game['consoles'],
         rating: game['rating'],
+        review: game['review'],
         date: game['add_date'],
         summary: game['igdb_infos']['summary'],
         platforms: game['igdb_infos']['platforms'],
@@ -34,6 +35,7 @@ export const useGames = () => {
     }
 
     games.value = newGames
+    console.log(games.value)
   }
 
   return { games, loadGames }

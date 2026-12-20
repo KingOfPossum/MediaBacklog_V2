@@ -26,6 +26,7 @@ static void bind_requests() {
   bind_post_request("/newGame", get_new_game_func);
   bind_post_request("/removeGame", remove_game_func);
   bind_post_request("/updateGame", update_game_func);
+  bind_post_request("/review", update_review_func);
 }
 
 char *get_new_game_func(char *json) {
@@ -88,6 +89,23 @@ char *update_game_func(char *json) {
   printf("----------------------------------\n\n");
 
   return strdup("{\"msg\":\"Game updated!\"}"); 
+}
+
+char *update_review_func(char *json) {
+  printf("----------Update Review-----------\n");
+
+  int library_id;
+  char review[400];
+
+  sscanf(json, "{\"id\":%d,\"review\":\"%[^\"]\"}", &library_id, review);
+
+  printf("Updating Review of Game (ID:%d, review: %s) ...\n", library_id, review);
+
+  update_library_review(library_id, review);
+
+  printf("----------------------------------\n\n");
+
+  return strdup("{\"msg\":\"Review updated!\"}");
 }
 
 char *get_game_func(char *request) {

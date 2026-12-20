@@ -10,6 +10,7 @@ export type Game = {
   completionistLength: number
   consoles: string[]
   rating: number
+  review: string
   date: string
   summary: string
   platforms: string[]

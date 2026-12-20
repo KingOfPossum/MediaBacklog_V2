@@ -40,6 +40,7 @@ typedef struct APILibraryGameEntry {
   int num_consoles;
   char *status;
   int rating;
+  char *review;
   char *add_date;
 } APILibraryGameEntry;
 
@@ -73,6 +74,7 @@ int game_exists_in_library(sqlite3 *connection, int user_id, int game_id);
 int library_add_game(sqlite3 *connection, int user_id, int game_id, char *status, int rating, char *date);
 void remove_game_from_library(int library_id);
 void update_library_entry(int library_id, char *status, int rating);
+void update_library_review(int library_id, char *review);
 
 int library_console_entry_exists(sqlite3 *connection, int library_id, char *platform);
 void add_library_console_entry(sqlite3 *connection, int library_id, char *platform);
