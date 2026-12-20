@@ -8,12 +8,20 @@ import { useGames } from '~/data/games.ts'
 const { filteredGames } = useGamesFilter()
 const { loadGames } = useGames()
 
+let interval = null
+
 onMounted(async () => {
   await loadGames()
 
-  setInterval(async () => {
+  interval = setInterval(async () => {
     await loadGames()
   }, 10000)
+})
+
+onUnmounted(() => {
+  if (interval) {
+    clearInterval(interval)
+  }
 })
 </script>
 
