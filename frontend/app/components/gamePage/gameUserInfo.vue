@@ -3,7 +3,7 @@ const props = defineProps<{ game: Game }>()
 </script>
 
 <template>
-  <div>
+  <div class="flex flex-col gap-2">
     <h2 class="font-bold">
       User:
     </h2>

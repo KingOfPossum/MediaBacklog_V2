@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{ game: Game }>()
 
+const toast = useToast()
+
 const editReviewVal = ref(props.game.review)
 const edit = ref(false)
 const open = ref(false)
@@ -12,6 +14,12 @@ const onSubmit = async () => {
     review: editReviewVal.value
   }
   await makeHTTPPOSTRequest('review', data)
+  toast.add({
+    title: 'Update',
+    description: 'Edited review for ' + props.game.name,
+    color: 'primary',
+    duration: 3000
+  })
   open.value = false
 }
 
@@ -21,6 +29,12 @@ const onDelete = async () => {
     review: ''
   }
   await makeHTTPPOSTRequest('review', data)
+  toast.add({
+    title: 'Delete',
+    description: 'Deleted review for ' + props.game.name,
+    color: 'warning',
+    duration: 3000
+  })
   open.value = false
 }
 </script>
