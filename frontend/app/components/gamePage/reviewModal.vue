@@ -1,8 +1,28 @@
 <script setup lang="ts">
-const editReviewVal = ref('review.value')
+const props = defineProps<{ game: Game }>()
+
+const editReviewVal = ref(props.game.review)
 const edit = ref(false)
 const open = ref(false)
 const maxReviewLength = 400
+
+const onSubmit = async () => {
+  const data = {
+    id: props.game.id,
+    review: editReviewVal.value
+  }
+  await makeHTTPPOSTRequest('review', data)
+  open.value = false
+}
+
+const onDelete = async () => {
+  const data = {
+    id: props.game.id,
+    review: ''
+  }
+  await makeHTTPPOSTRequest('review', data)
+  open.value = false
+}
 </script>
 
 <template>
@@ -24,39 +44,50 @@ const maxReviewLength = 400
     <template #body>
       <div class="flex flex-col gap-5">
         <div>
-          <UTextarea
-            v-model="editReviewVal"
-            :rows="10"
-            :maxrows="10"
-            :maxlength="maxReviewLength"
-            :disabled="!edit"
-            autoresize
-            variant="soft"
-            class="w-full"
-            :ui="{
-              base: 'scrollbar-thin'
-            }"
-          />
+          <div class="relative w-full">
+            <p
+              v-if="!edit && editReviewVal.length === 0"
+              class="absolute text-gray-400 inset-0 flex items-center justify-center w-full pointer-events-none"
+            >
+              No Review
+            </p>
+            <UTextarea
+              v-model="editReviewVal"
+              :rows="10"
+              :maxrows="10"
+              :maxlength="maxReviewLength"
+              :disabled="!edit"
+              variant="soft"
+              class="w-full"
+              :ui="{
+                base: 'overflow-y-auto resize-none scrollbar-thin disabled:cursor-default'
+              }"
+            />
+          </div>
           <p
             v-if="edit"
           >
             {{ editReviewVal.length }} / {{ maxReviewLength }}
           </p>
         </div>
-        <div class="w-full">
+        <div class="w-full flex flex-row justify-between">
           <UButton
             v-if="!edit"
             label="Edit"
             color="primary"
-            class="flex flex-row justify-start"
             @click="edit=true"
+          />
+          <UButton
+            v-if="!edit"
+            label="Delete"
+            color="error"
+            @click="onDelete()"
           />
           <UButton
             v-if="edit"
             label="Submit"
             color="secondary"
-            class="flex flex-row justify-self-end"
-            @click="open = false"
+            @click="onSubmit()"
           />
         </div>
       </div>

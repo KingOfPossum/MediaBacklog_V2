@@ -97,9 +97,21 @@ char *update_review_func(char *json) {
   int library_id;
   char review[400];
 
-  sscanf(json, "{\"id\":%d,\"review\":\"%[^\"]\"}", &library_id, review);
+  int matched = sscanf(json, "{\"id\":%d,\"review\":\"%399[^\"]\"}", &library_id, review);
 
-  printf("Updating Review of Game (ID:%d, review: %s) ...\n", library_id, review);
+  if (matched < 2) {
+    /* Prüfen, ob es schlicht ein leeres Review ("review":"") war */
+    char *pos = strstr(json, "\"review\":\"\"");
+    if (matched >= 1 && pos != NULL) {
+      printf("Review empty\n");
+      review[0] = '\0';
+    } else {
+      printf("Failed to parse review JSON: %s\n", json ? json : "(null)");
+      return strdup("{\"error\":\"Invalid JSON\"}");
+    }
+  }
+
+  printf("Updating Review of Game (ID:%d, review: |%s|) ...\n", library_id, review);
 
   update_library_review(library_id, review);
 

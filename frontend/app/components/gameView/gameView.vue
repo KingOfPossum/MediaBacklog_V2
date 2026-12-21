@@ -19,11 +19,13 @@ onMounted(async () => {
   }, 10000)
 })
 
+/*
 onUnmounted(() => {
   if (interval) {
     clearInterval(interval)
   }
 })
+*/
 </script>
 
 <template>

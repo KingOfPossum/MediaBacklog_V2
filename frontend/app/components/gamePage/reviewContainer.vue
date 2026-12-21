@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ReviewModal from '~/components/gamePage/reviewModal.vue'
 
-const review = ref('')
+const props = defineProps<{ game: Game }>()
 </script>
 
 <template>
@@ -15,17 +15,17 @@ const review = ref('')
       >
         <p
           :class="[
-            'whitespace-pre-wrap line-clamp-5 max-w-[30ch] wrap-anywhere',
-            review.length > 0 ? '' : 'text-gray-500 text-center justify-center'
+            'whitespace-pre-wrap line-clamp-5 min-w-[25ch] max-w-[25ch] wrap-anywhere',
+            game.review.length > 0 ? '' : 'text-gray-500 text-center justify-center'
           ]"
         >
-          {{ review.length > 0 ? review : '\n\nNo review' }}
+          {{ game.review.length > 0 ? game.review : '\n\nNo review' }}
         </p>
       </UContainer>
     </div>
 
     <div class="flex flex-row gap-10">
-      <ReviewModal />
+      <ReviewModal :game="game" />
     </div>
   </div>
 </template>

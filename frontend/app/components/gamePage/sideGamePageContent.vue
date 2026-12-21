@@ -21,7 +21,7 @@ const props = defineProps<{ game: Game }>()
       </div>
       <div class="flex flex-col gap-10">
         <GameUserInfo :game="game" />
-        <ReviewContainer />
+        <ReviewContainer :game="game" />
         <TimesToBeatDisplay :game="game" />
         <!--
         <div class="flex justify-center">
