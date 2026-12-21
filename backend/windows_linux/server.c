@@ -26,6 +26,7 @@ static void bind_requests() {
   bind_post_request("/newGame", get_new_game_func);
   bind_post_request("/removeGame", remove_game_func);
   bind_post_request("/updateGame", update_game_func);
+  bind_post_request("/review", update_review_func);
 }
 
 char *get_new_game_func(char *json) {
@@ -88,6 +89,35 @@ char *update_game_func(char *json) {
   printf("----------------------------------\n\n");
 
   return strdup("{\"msg\":\"Game updated!\"}"); 
+}
+
+char *update_review_func(char *json) {
+  printf("----------Update Review-----------\n");
+
+  int library_id;
+  char review[400];
+
+  int matched = sscanf(json, "{\"id\":%d,\"review\":\"%399[^\"]\"}", &library_id, review);
+
+  if (matched < 2) {
+    /* Prüfen, ob es schlicht ein leeres Review ("review":"") war */
+    char *pos = strstr(json, "\"review\":\"\"");
+    if (matched >= 1 && pos != NULL) {
+      printf("Review empty\n");
+      review[0] = '\0';
+    } else {
+      printf("Failed to parse review JSON: %s\n", json ? json : "(null)");
+      return strdup("{\"error\":\"Invalid JSON\"}");
+    }
+  }
+
+  printf("Updating Review of Game (ID:%d, review: |%s|) ...\n", library_id, review);
+
+  update_library_review(library_id, review);
+
+  printf("----------------------------------\n\n");
+
+  return strdup("{\"msg\":\"Review updated!\"}");
 }
 
 char *get_game_func(char *request) {

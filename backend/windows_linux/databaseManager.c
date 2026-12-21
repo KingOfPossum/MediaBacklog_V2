@@ -18,8 +18,8 @@ database_table games_backlog_table = {
 
 database_table games_library_table = {
   "games_library",
-  (char *[]){"id INTEGER PRIMARY KEY","user_id INTEGER NOT NULL","game_id INTEGER NOT NULL","status TEXT NOT NULL", "rating INTEGER NOT NULL", "add_date DATE NOT NULL", "FOREIGN KEY (game_id) REFERENCES games(id)"},
-  7
+  (char *[]){"id INTEGER PRIMARY KEY","user_id INTEGER NOT NULL","game_id INTEGER NOT NULL","status TEXT NOT NULL", "rating INTEGER NOT NULL","review TEXT DEFAULT ''", "add_date DATE NOT NULL", "FOREIGN KEY (game_id) REFERENCES games(id)"},
+  8
 };
 
 database_table games_library_console_table = {
@@ -364,6 +364,16 @@ void update_library_entry(int library_id, char *status, int rating) {
   update_sql(connection, games_library_table, (char *[]){"status","rating"}, 2, (char *[]){status, rating_str}, 2, "id=?", (char *[]){library_id_str}, 1);
 }
 
+void update_library_review(int library_id, char *review) {
+  sqlite3 *connection = open_connection(db.file_name);
+
+  char library_id_str[16];
+
+  snprintf(library_id_str, sizeof(library_id_str), "%d", library_id);
+
+  update_sql(connection, games_library_table, (char *[]){"review"}, 1, (char *[]){review}, 1, "id=?", (char *[]){library_id_str}, 1);
+}
+
 int library_console_entry_exists(sqlite3 *connection, int library_id, char *platform) {
   char library_id_str[16];
   snprintf(library_id_str, sizeof(library_id_str), "%d", library_id);
@@ -533,14 +543,15 @@ APILibraryGameEntry get_game_from_library_by_id(sqlite3 *connection, int game_id
   char library_id_str[16];
   snprintf(library_id_str, sizeof(library_id_str), "%d", library_id);
 
-  select_result *result = select_sql(connection, games_library_table, (char *[]){"user_id","status","rating","add_date"}, 4, "id=?", (char *[]){library_id_str}, 1);
+  select_result *result = select_sql(connection, games_library_table, (char *[]){"user_id","status","rating","review","add_date"}, 5, "id=?", (char *[]){library_id_str}, 1);
 
   if(result != NULL) {
     if(result->num_results > 0){
       entry.user_id = result->all_results[0].data[0] ? atoi(result->all_results[0].data[0]) : -1;
       entry.status = result->all_results[0].data[1] ? strdup(result->all_results[0].data[1]) : NULL; 
-      entry.rating = result->all_results[0].data[2] ? atoi(result->all_results[0].data[2]) : 1;  
-      entry.add_date = result->all_results[0].data[3] ? strdup(result->all_results[0].data[3]) : NULL;
+      entry.rating = result->all_results[0].data[2] ? atoi(result->all_results[0].data[2]) : 1;
+      entry.review = result->all_results[0].data[3] ? strdup(result->all_results[0].data[3]) : NULL;
+      entry.add_date = result->all_results[0].data[4] ? strdup(result->all_results[0].data[4]) : NULL;
     }
     free_select_results(result);
   }
@@ -693,6 +704,7 @@ void print_APILibraryGameEntry(APILibraryGameEntry library_game) {
   }
   printf("  STATUS: %s\n", library_game.status ? library_game.status : "N/A");
   printf("  RATING: %d\n", library_game.rating);
+  printf("  REVIEW: %s\n",library_game.review ? library_game.review: "N/A");
   printf("  ADD DATE: %s\n", library_game.add_date ? library_game.add_date : "N/A");
   printf("#############################\n\n");
 }
@@ -824,6 +836,7 @@ char *APILibraryGameEntry_to_json(APILibraryGameEntry library_entry) {
       "\"consoles\":[%s],"
       "\"status\":\"%s\","
       "\"rating\":%d,"
+      "\"review\":\"%s\","
       "\"add_date\":\"%s\""
     "}",
     game_infos_json,
@@ -833,6 +846,7 @@ char *APILibraryGameEntry_to_json(APILibraryGameEntry library_entry) {
     consoles,
     library_entry.status ? library_entry.status : "",
     library_entry.rating,
+    library_entry.review ? library_entry.review : "",
     library_entry.add_date ? library_entry.add_date : ""
   );
 

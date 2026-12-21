@@ -3,7 +3,7 @@ import UpdateGameModal from '~/components/gamePage/updateGameModal.vue'
 import DeleteGameModal from '~/components/gamePage/deleteGameModal.vue'
 import TimesToBeatDisplay from '~/components/gamePage/timesToBeatDisplay.vue'
 import GameUserInfo from '~/components/gamePage/gameUserInfo.vue'
-import MetacritcScoreDisplay from "~/components/gamePage/metacritcScoreDisplay.vue";
+import ReviewContainer from '~/components/gamePage/reviewContainer.vue'
 
 const props = defineProps<{ game: Game }>()
 </script>
@@ -16,17 +16,17 @@ const props = defineProps<{ game: Game }>()
           :src="game.img ?? '/placeholder.png'"
           :alt="game.name"
           class="h-full object-cover aspect-3/4 rounded-lg shadow-md"
-          @error="() => { this.src='/images/placeholder.jpg' }"
-        />
+          @error="() => { src='/images/placeholder.jpg' }"
+        >
       </div>
-      <div class="flex flex-col gap-10">
+      <div class="flex flex-col gap-7">
         <GameUserInfo :game="game" />
+        <ReviewContainer :game="game" />
         <TimesToBeatDisplay :game="game" />
         <!--
         <div class="flex justify-center">
           <MetacritcScoreDisplay />
         </div>
-        >
         -->
       </div>
     </div>

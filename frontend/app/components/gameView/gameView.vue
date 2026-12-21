@@ -4,17 +4,28 @@ import AddGameModal from '~/components/gameView/addGameModal.vue'
 
 import { useGamesFilter } from '~/composables/gamesFilter.ts'
 import { useGames } from '~/data/games.ts'
+import {games} from "~/data/testGames.ts";
 
 const { filteredGames } = useGamesFilter()
 const { loadGames } = useGames()
 
+let interval = null
+
 onMounted(async () => {
   await loadGames()
 
-  setInterval(async () => {
+  interval = setInterval(async () => {
     await loadGames()
   }, 10000)
 })
+
+/*
+onUnmounted(() => {
+  if (interval) {
+    clearInterval(interval)
+  }
+})
+*/
 </script>
 
 <template>
