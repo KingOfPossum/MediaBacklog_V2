@@ -35,6 +35,7 @@ const onDelete = async () => {
     color: 'warning',
     duration: 3000
   })
+  editReviewVal.value = ''
   open.value = false
 }
 </script>
