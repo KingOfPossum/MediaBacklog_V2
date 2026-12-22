@@ -18,15 +18,15 @@ void server() {
 }
 
 static void bind_requests() {
-  bind_get_request("/getGame", get_game_func);
-  bind_get_request("/getLibrary", get_library_func);
-  bind_get_request("/clearDatabase", clear_database_func);
-  bind_get_request("/IGDBGame", get_igdb_game_func);
+  bind_request(GET, "/getGame", get_game_func);
+  bind_request(GET, "/getLibrary", get_library_func);
+  bind_request(GET, "/clearDatabase", clear_database_func);
+  bind_request(GET, "/IGDBGame", get_igdb_game_func);
 
-  bind_post_request("/newGame", get_new_game_func);
-  bind_post_request("/removeGame", remove_game_func);
-  bind_post_request("/updateGame", update_game_func);
-  bind_post_request("/review", update_review_func);
+  bind_request(POST, "/newGame", get_new_game_func);
+  bind_request(POST, "/removeGame", remove_game_func);
+  bind_request(POST, "/updateGame", update_game_func);
+  bind_request(POST, "/review", update_review_func);
 }
 
 char *get_new_game_func(char *json) {

@@ -5,16 +5,20 @@
 extern "C" {
 #endif
 
-typedef enum RequestType {
-  GET_REQUEST,
-  POST_REQUEST
-} RequestType;
+typedef enum HTTPMethod {
+  GET,
+  POST,
+  PUT,
+  PATCH,
+  DELETE,
+  OPTIONS,
+  INVALID
+} HTTPMethod;
 
 typedef struct binding {
-  char *request;
-  char *(*get_func)(char *);
-  char *(*post_func)(char *);
-  RequestType type;
+  char *route;
+  char *(*func)(char *);
+  HTTPMethod method;
 } binding;
 
 typedef struct bindings {
@@ -24,9 +28,9 @@ typedef struct bindings {
 
 void init_server();
 void start_server(int port);
-void bind_get_request(char *request, char *(*func)(char *));
-void bind_post_request(char *request, char *(*func)(char *));
+void bind_request(HTTPMethod, char *request, char *(*func)(char *));
 
+int decode_method(char *method_str);
 char *decode_url(char *url);
 char *get_query_param(const char *buffer, const char *key);
 

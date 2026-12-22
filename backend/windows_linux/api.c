@@ -28,8 +28,7 @@
 
 bindings api_bindings;
 
-static void handle_get_request_binding(char *request, socketType client_socket, binding get_binding);
-static void handle_post_request_binding(char *request, socketType client_socket, binding post_binding);
+static void handle_request_binding(char *body, char *full_route, socketType client_socket, binding route_binding);
 static void handle_cors_preflight(socketType client_socket);
 
 void init_server() {
@@ -164,8 +163,23 @@ void start_server(int port) {
 
     printf("Request received:\n\n%s\n\n",buffer);
 
+    // Extract HTTP Method, Route and Body
+    char *cpy = strdup(buffer);
+    char *method_str = strtok(cpy, " ");
+
+    int method = method_str ? decode_method(method_str) : INVALID;
+    char *full_route = strtok(NULL, " ");
+    
+    char *route_cpy = strdup(full_route);
+    char *simple_route = strtok(route_cpy, "?");
+
+    char *body_start = strstr(buffer,"\r\n\r\n");
+    char *body = body_start ? body_start + 4 : NULL;
+
+    printf("METHOD: %d ROUTE: %s FULL ROUTE: %s\n", method, simple_route, full_route);
+
     // CORS Preflight header
-    if(strncmp(buffer, "OPTIONS",7) == 0) {
+    if(method == OPTIONS) {
       handle_cors_preflight(client_socket);
       
       close_socket(client_socket);
@@ -174,26 +188,11 @@ void start_server(int port) {
       continue;
     }
 
+    // Handle bindings
     for(int i = 0;i < api_bindings.num_bindings;i++) {
-      char binding_request[128] = "\0";
-      
-      if(api_bindings.all_bindings[i].type == GET_REQUEST) {
-        strcat(binding_request,"GET ");
-      }
-      else if(api_bindings.all_bindings[i].type == POST_REQUEST) {
-        strcat(binding_request,"POST ");
-      }
-      strcat(binding_request,api_bindings.all_bindings[i].request);
-      
-      //printf("Checking for binding: %d (%s)\n",i,binding_request);
-      if(strncmp(buffer,binding_request,strlen(binding_request)) == 0){
-        if(api_bindings.all_bindings[i].type == GET_REQUEST) {
-          handle_get_request_binding(buffer, client_socket, api_bindings.all_bindings[i]);
-        }
-        else if(api_bindings.all_bindings[i].type == POST_REQUEST) {
-          handle_post_request_binding(buffer, client_socket, api_bindings.all_bindings[i]);
-        }
-        
+      if(api_bindings.all_bindings[i].method == method && strcmp(api_bindings.all_bindings[i].route, simple_route) == 0) {
+        handle_request_binding(body, full_route, client_socket, api_bindings.all_bindings[i]);
+
         break;
       }
     }
@@ -201,7 +200,9 @@ void start_server(int port) {
     close_socket(client_socket);
     
     memset(buffer,0,BUFFER_SIZE);
-  
+    free(route_cpy);
+    free(cpy);
+
     #if defined(ESP_PLATFORM) || defined(ESP_32)
       delay(1);
     #endif
@@ -217,76 +218,37 @@ void start_server(int port) {
   #endif
 }
 
-void bind_get_request(char *request, char *(*func)(char *)) {
+void bind_request(HTTPMethod method, char *route, char *(*func)(char *)) {
   api_bindings.num_bindings++;
   api_bindings.all_bindings = realloc(api_bindings.all_bindings,api_bindings.num_bindings * sizeof(binding));
-
-  api_bindings.all_bindings[api_bindings.num_bindings-1].request = request;
-  api_bindings.all_bindings[api_bindings.num_bindings-1].get_func = func;
-  api_bindings.all_bindings[api_bindings.num_bindings-1].type = GET_REQUEST;
+ 
+  api_bindings.all_bindings[api_bindings.num_bindings-1].route = route;
+  api_bindings.all_bindings[api_bindings.num_bindings-1].func = func;
+  api_bindings.all_bindings[api_bindings.num_bindings-1].method = method;
 }
 
-void bind_post_request(char *request, char *(*func)(char *)) {
-  api_bindings.num_bindings++;
-  api_bindings.all_bindings = realloc(api_bindings.all_bindings,api_bindings.num_bindings * sizeof(binding));
-
-  api_bindings.all_bindings[api_bindings.num_bindings-1].request = request;
-  api_bindings.all_bindings[api_bindings.num_bindings-1].post_func = func;
-  api_bindings.all_bindings[api_bindings.num_bindings-1].type = POST_REQUEST;
-}
-
-static void handle_get_request_binding(char *request, socketType client_socket, binding get_binding) {
-  char *header = 
-            "HTTP/1.1 200 OK\r\n"
-            "Content-Type: application/json\r\n"
-            "Access-Control-Allow-Origin: *\r\n"
-            "Connection: close\r\n"
-            "\r\n";
-          
-  char *end_of_line = strstr(request, "\r\n");
-  if(end_of_line != NULL) {
-    size_t first_line_len = end_of_line - request;
-
-    char *first_line_cpy = calloc(first_line_len + 1, sizeof(char));
-    strncpy(first_line_cpy, request, first_line_len);
-
-    char *response = get_binding.get_func(first_line_cpy);
-    free(first_line_cpy);
-
-    send(client_socket, header, strlen(header), 0);
-
-    if(response != NULL) { 
-      send(client_socket,response,strlen(response),0);
-      free(response);
-    }
-  }
-}
-
-static void handle_post_request_binding(char *request, socketType client_socket, binding post_binding) {
+static void handle_request_binding(char *body, char *full_route, socketType client_socket, binding route_binding) {
   char *header =
     "HTTP/1.1 200 OK\r\n"
     "Access-Control-Allow-Origin: *\r\n"
     "Content-Type: application/json\r\n"
     "Connection: close\r\n"
     "\r\n";
+    
+  char *response;
 
-  char *body_start = strstr(request,"\r\n\r\n");
-  char *response_content = NULL;
-
-  if(body_start != NULL) {
-    char *json = body_start + 4;    
-    response_content = post_binding.post_func(json);
-  } 
+  if (route_binding.method == GET) {
+    response = route_binding.func(full_route);
+  }
   else {
-    printf("ERROR: Couldn't find body\n");
-    response_content = strdup("{\"error\":\"No body found\"}");
+    response = body ? route_binding.func(body) : strdup("{\"error\":\"No body found\"}");
   }
 
-  send(client_socket,header,strlen(header),0);
+  send(client_socket, header, strlen(header), 0);
 
-  if(response_content != NULL) {
-    send(client_socket, response_content, strlen(response_content), 0);
-    free(response_content);
+  if(response != NULL) { 
+    send(client_socket,response,strlen(response),0);
+    free(response);
   }
 }
 
@@ -301,6 +263,29 @@ static void handle_cors_preflight(socketType client_socket) {
 
   send(client_socket,cors_response, strlen(cors_response),0);
   printf("Responded to CORS Preflight!\n\n");
+}
+
+int decode_method(char *method_str) {
+  if (strcmp(method_str, "GET") == 0) {
+    return GET;
+  }
+  else if (strcmp(method_str, "POST") == 0) {
+    return POST;
+  }
+  else if (strcmp(method_str, "PUT") == 0) {
+    return PUT;
+  }
+  else if (strcmp(method_str, "PATCH") == 0) {
+    return PATCH;
+  }
+  else if (strcmp(method_str, "DELETE") == 0) {
+    return DELETE;
+  }
+  else if (strcmp(method_str, "OPTIONS") == 0) {
+    return OPTIONS;
+  }
+
+  return INVALID;
 }
 
 char *decode_url(char *url) {
