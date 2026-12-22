@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "api.h"
 #include "server.h"
@@ -29,7 +30,7 @@ static void bind_requests() {
   bind_request(POST, "/review", update_review_func);
 }
 
-char *get_new_game_func(char *json) {
+BindingResponse *get_new_game_func(char *json) {
   printf("-----------Adding new Game--------\n");
   
   char game_name[128];
@@ -51,13 +52,20 @@ char *get_new_game_func(char *json) {
   
   free_entry(&new_game);
   free_APILibraryGameEntry(&library_game);
-  
+
   printf("----------------------------------\n\n");
   
-  return returned_json;
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = returned_json;
+  }
+
+  return response;
 }
   
-char *remove_game_func(char *json) {
+BindingResponse *remove_game_func(char *json) {
   printf("--------Removing Game-------------\n");
 
   int library_id;
@@ -70,10 +78,17 @@ char *remove_game_func(char *json) {
 
   printf("----------------------------------\n\n");
 
-  return strdup("{\"msg\":\"Game deleted!\"}");  
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = NULL;
+  }
+
+  return response;  
 }
 
-char *update_game_func(char *json) {
+BindingResponse *update_game_func(char *json) {
   printf("----------Update Game-------------\n");
 
   int library_id;
@@ -88,10 +103,24 @@ char *update_game_func(char *json) {
 
   printf("----------------------------------\n\n");
 
-  return strdup("{\"msg\":\"Game updated!\"}"); 
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = NULL;
+  }
+
+  return response; 
 }
 
-char *update_review_func(char *json) {
+BindingResponse *update_review_func(char *json) {
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = NULL;
+  }
+  
   printf("----------Update Review-----------\n");
 
   int library_id;
@@ -107,7 +136,12 @@ char *update_review_func(char *json) {
       review[0] = '\0';
     } else {
       printf("Failed to parse review JSON: %s\n", json ? json : "(null)");
-      return strdup("{\"error\":\"Invalid JSON\"}");
+
+      response->response_code = BAD_REQUEST;
+      response->response_reason = get_response_reason(response->response_code);
+      response->response = strdup("{\"error\":\"Invalid JSON\"}");
+      
+      return response;
     }
   }
 
@@ -117,10 +151,10 @@ char *update_review_func(char *json) {
 
   printf("----------------------------------\n\n");
 
-  return strdup("{\"msg\":\"Review updated!\"}");
+  return response; 
 }
 
-char *get_game_func(char *request) {
+BindingResponse *get_game_func(char *request) {
   char *game_name = get_query_param(request, "name");
   char *game_platform = get_query_param(request, "platform");
   printf("Lookup for game %s (%s) in database...\n",game_name, game_platform);
@@ -133,26 +167,47 @@ char *get_game_func(char *request) {
   
   printf("%s\n",json);
   
-  return json;
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = json;
+  }
+
+  return response; 
 }
   
-char *get_library_func(char *request) {
+BindingResponse *get_library_func(char *request) {
   APILibrary library = get_library();
   
   char *json = APILibrary_to_json(library);
   
   free_APILibrary(&library);
   
-  return json;  
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = json;
+  }
+
+  return response;  
 }
 
-char *clear_database_func(char *request) {
+BindingResponse *clear_database_func(char *request) {
   clear_database();
 
-  return strdup("{\"msg\": \"Database cleared\"}");
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = NULL;
+  }
+
+  return response; 
 }
 
-char *get_igdb_game_func(char *request) {
+BindingResponse *get_igdb_game_func(char *request) {
   char *game_name = get_query_param(request, "name");
   char *platform = get_query_param(request,"platform");
 
@@ -162,5 +217,12 @@ char *get_igdb_game_func(char *request) {
 
   free_entry(&igdb_game);
 
-  return json;
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+    response->response_reason = get_response_reason(response->response_code);
+    response->response = json;
+  }
+
+  return response; 
 }

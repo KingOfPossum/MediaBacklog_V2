@@ -5,15 +5,15 @@
 extern "C" {
 #endif
 
-char *get_new_game_func(char *json);
-char *remove_game_func(char *json);
-char *update_game_func(char *json);
-char *update_review_func(char *json);
+BindingResponse *get_new_game_func(char *json);
+BindingResponse *remove_game_func(char *json);
+BindingResponse *update_game_func(char *json);
+BindingResponse *update_review_func(char *json);
 
-char *get_game_func(char *request);
-char *get_library_func(char *request);
-char *clear_database_func(char *request);
-char *get_igdb_game_func(char *request);
+BindingResponse *get_game_func(char *request);
+BindingResponse *get_library_func(char *request);
+BindingResponse *clear_database_func(char *request);
+BindingResponse *get_igdb_game_func(char *request);
 
 void server();
 

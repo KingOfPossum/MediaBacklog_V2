@@ -176,7 +176,7 @@ void start_server(int port) {
     char *body_start = strstr(buffer,"\r\n\r\n");
     char *body = body_start ? body_start + 4 : NULL;
 
-    printf("METHOD: %d ROUTE: %s FULL ROUTE: %s\n", method, simple_route, full_route);
+    printf("METHOD: %d ROUTE: %s FULL ROUTE: %s\nBODY: %s\n\n", method, simple_route, full_route, body ? body : "NONE");
 
     // CORS Preflight header
     if(method == OPTIONS) {
@@ -218,7 +218,7 @@ void start_server(int port) {
   #endif
 }
 
-void bind_request(HTTPMethod method, char *route, char *(*func)(char *)) {
+void bind_request(HTTPMethod method, char *route, BindingResponse *(*func)(char *)) {
   api_bindings.num_bindings++;
   api_bindings.all_bindings = realloc(api_bindings.all_bindings,api_bindings.num_bindings * sizeof(binding));
  
@@ -227,29 +227,40 @@ void bind_request(HTTPMethod method, char *route, char *(*func)(char *)) {
   api_bindings.all_bindings[api_bindings.num_bindings-1].method = method;
 }
 
-static void handle_request_binding(char *body, char *full_route, socketType client_socket, binding route_binding) {
-  char *header =
-    "HTTP/1.1 200 OK\r\n"
-    "Access-Control-Allow-Origin: *\r\n"
-    "Content-Type: application/json\r\n"
-    "Connection: close\r\n"
-    "\r\n";
-    
-  char *response;
-
+static void handle_request_binding(char *body, char *full_route, socketType client_socket, binding route_binding) {  
+  BindingResponse *response;
+  
   if (route_binding.method == GET) {
     response = route_binding.func(full_route);
   }
   else {
-    response = body ? route_binding.func(body) : strdup("{\"error\":\"No body found\"}");
+    response = route_binding.func(body);
   }
 
+  int content_length = response->response ? strlen(response->response) : 0;
+
+  char header[200];
+  snprintf(header, 200,
+    "HTTP/1.1 %d %s\r\n"
+    "Access-Control-Allow-Origin: *\r\n"
+    "Content-Type: application/json\r\n"
+    "Connection: close\r\n"
+    "Content-Length: %d\r\n"
+    "\r\n",
+    response->response_code,
+    response->response_reason,
+    content_length
+  );
+
+  printf("HEADER: %s\n\n", header);
+  
   send(client_socket, header, strlen(header), 0);
 
-  if(response != NULL) { 
-    send(client_socket,response,strlen(response),0);
-    free(response);
+  if(response->response != NULL) { 
+    send(client_socket,response->response,strlen(response->response),0);
   }
+  
+  free_binding_response(response);
 }
 
 static void handle_cors_preflight(socketType client_socket) {
@@ -263,6 +274,21 @@ static void handle_cors_preflight(socketType client_socket) {
 
   send(client_socket,cors_response, strlen(cors_response),0);
   printf("Responded to CORS Preflight!\n\n");
+}
+
+char *get_response_reason(HTTPResponseCode code) {
+  switch (code) {
+    case OK:
+      return strdup("OK");
+    case BAD_REQUEST:
+      return strdup("BAD REQUEST");
+    case NOT_FOUND:
+      return strdup("NOT FOUND");
+    case SERVER_ERROR:
+      return strdup("SERVER ERROR");
+  }
+
+  return strdup("");
 }
 
 int decode_method(char *method_str) {
@@ -382,4 +408,10 @@ char *get_query_param(const char *buffer, const char *key) {
   printf("%s\n", decoded_param);
 
   return decoded_param;
+}
+
+void free_binding_response(BindingResponse *response) {
+  free(response->response_reason);
+  free(response->response);
+  free(response);
 }
