@@ -167,7 +167,7 @@ void start_server(int port) {
     char *cpy = strdup(buffer);
     char *method_str = strtok(cpy, " ");
 
-    int method = method_str ? decode_method(method_str) : INVALID;
+    int method = method_str ? decode_method(method_str) : HTTP_INVALID;
     char *full_route = strtok(NULL, " ");
     
     char *route_cpy = strdup(full_route);
@@ -179,7 +179,7 @@ void start_server(int port) {
     printf("METHOD: %d ROUTE: %s FULL ROUTE: %s\nBODY: %s\n\n", method, simple_route, full_route, body ? body : "NONE");
 
     // CORS Preflight header
-    if(method == OPTIONS) {
+    if(method == HTTP_OPTIONS) {
       handle_cors_preflight(client_socket);
       
       close_socket(client_socket);
@@ -228,38 +228,40 @@ void bind_request(HTTPMethod method, char *route, BindingResponse *(*func)(char 
 }
 
 static void handle_request_binding(char *body, char *full_route, socketType client_socket, binding route_binding) {  
-  BindingResponse *response;
+  BindingResponse *response = NULL;
   
-  if (route_binding.method == GET) {
+  if (route_binding.method == HTTP_GET) {
     response = route_binding.func(full_route);
   }
   else {
     response = route_binding.func(body);
   }
 
-  int content_length = response->response ? strlen(response->response) : 0;
+  char *response_reason = get_response_reason(response ? response->response_code : SERVER_ERROR);
+  int content_length = response ? (response->response ? strlen(response->response) : 0) : 0;
 
   char header[200];
-  snprintf(header, 200,
+  snprintf(header, sizeof(header),
     "HTTP/1.1 %d %s\r\n"
     "Access-Control-Allow-Origin: *\r\n"
     "Content-Type: application/json\r\n"
     "Connection: close\r\n"
     "Content-Length: %d\r\n"
     "\r\n",
-    response->response_code,
-    response->response_reason,
+    response ? response->response_code : SERVER_ERROR,
+    response_reason,
     content_length
   );
 
-  printf("HEADER: %s\n\n", header);
+  printf("\nHEADER: %s\n\n", header);
   
   send(client_socket, header, strlen(header), 0);
 
-  if(response->response != NULL) { 
+  if(response && response->response && content_length > 0) { 
     send(client_socket,response->response,strlen(response->response),0);
   }
   
+  free(response_reason);
   free_binding_response(response);
 }
 
@@ -293,25 +295,25 @@ char *get_response_reason(HTTPResponseCode code) {
 
 int decode_method(char *method_str) {
   if (strcmp(method_str, "GET") == 0) {
-    return GET;
+    return HTTP_GET;
   }
   else if (strcmp(method_str, "POST") == 0) {
-    return POST;
+    return HTTP_POST;
   }
   else if (strcmp(method_str, "PUT") == 0) {
-    return PUT;
+    return HTTP_PUT;
   }
   else if (strcmp(method_str, "PATCH") == 0) {
-    return PATCH;
+    return HTTP_PATCH;
   }
   else if (strcmp(method_str, "DELETE") == 0) {
-    return DELETE;
+    return HTTP_DELETE;
   }
   else if (strcmp(method_str, "OPTIONS") == 0) {
-    return OPTIONS;
+    return HTTP_OPTIONS;
   }
 
-  return INVALID;
+  return HTTP_INVALID;
 }
 
 char *decode_url(char *url) {
@@ -411,7 +413,6 @@ char *get_query_param(const char *buffer, const char *key) {
 }
 
 void free_binding_response(BindingResponse *response) {
-  free(response->response_reason);
   free(response->response);
   free(response);
 }

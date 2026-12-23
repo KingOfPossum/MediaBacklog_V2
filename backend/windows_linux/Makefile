@@ -3,7 +3,7 @@ CC = gcc
 CFLAGS = -Os -s -flto=auto 
 LDFLAGS = -lcurl -s -flto=auto
 
-SRCS = main.c server.c database.c databaseManager.c sqlite3.c api.c curl_http.c igdb_wrapper.c cJSON.c utils.c
+SRCS = database.c databaseManager.c sqlite3.c api.c curl_http.c igdb_wrapper.c cJSON.c utils.c server.c main.c
 OBJS = $(SRCS:.c=.o)
 EXEC = backend
 

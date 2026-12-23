@@ -8,6 +8,12 @@
 
 static void bind_requests();
 
+char valid_status_values[4][10] = {"Not Played", "Started", "Completed", "Aborted"};
+int num_status_values = 4;
+
+char valid_platforms[24][20] = {"PC", "PS1", "PS2", "PS3", "PS4", "PS5", "PSP", "PSVita", "NES", "SNES", "N64", "GameCube", "Wii", "WiiU", "Switch", "Switch 2", "GameBoy", "GameBoy Advance", "DS", "3DS", "XBOX", "XBOX 360", "XBOX One", "XBOX Series X"};
+int num_valid_platforms = 24;
+
 void server() {
   bind_requests();
   
@@ -19,18 +25,36 @@ void server() {
 }
 
 static void bind_requests() {
-  bind_request(GET, "/getGame", get_game_func);
-  bind_request(GET, "/getLibrary", get_library_func);
-  bind_request(GET, "/clearDatabase", clear_database_func);
-  bind_request(GET, "/IGDBGame", get_igdb_game_func);
+  // Get infos for a specific game
+  bind_request(HTTP_GET, "/games", get_game_func);
 
-  bind_request(POST, "/newGame", get_new_game_func);
-  bind_request(POST, "/removeGame", remove_game_func);
-  bind_request(POST, "/updateGame", update_game_func);
-  bind_request(POST, "/review", update_review_func);
+  // Get all games from library
+  bind_request(HTTP_GET, "/library/games", get_library_func);
+  // Add new game to library
+  bind_request(HTTP_POST, "/library/games", add_game_func);
+  // Delete game from library
+  bind_request(HTTP_DELETE, "/library/games", delete_game_func);
+  // Update game from library
+  bind_request(HTTP_PATCH, "/library/games", update_game_func);
+  // Update review for a game from the library
+  bind_request(HTTP_PATCH, "/library/games/reviews", update_review_func);
+
+  // Get igdb infos of a game
+  bind_request(HTTP_GET, "/igdb", get_igdb_game_func);
+
+  // Clear the whole database (ONLY FOR DEVELOPMENT)
+  bind_request(HTTP_DELETE, "/database", clear_database_func);
 }
 
-BindingResponse *get_new_game_func(char *json) {
+BindingResponse *add_game_func(char *json) {
+  BindingResponse *response = malloc(sizeof(BindingResponse));
+  if (response != NULL) {
+    response->response_code = OK;
+  }
+  else {
+    return NULL;
+  }
+
   printf("-----------Adding new Game--------\n");
   
   char game_name[128];
@@ -39,8 +63,30 @@ BindingResponse *get_new_game_func(char *json) {
   int rating;
   char date[128];
 
-  sscanf(json,"{\"game\":\"%[^\"]\",\"platform\":\"%[^\"]\",\"status\":\"%[^\"]\",\"rating\":%d,\"date\":\"%[^\"]\"}",game_name,platform,status,&rating,date);
+  int matched = sscanf(json,"{\"game\":\"%127[^\"]\",\"platform\":\"%127[^\"]\",\"status\":\"%127[^\"]\",\"rating\":%d,\"date\":\"%127[^\"]\"}",game_name,platform,status,&rating,date);
   
+  if (matched != 5) {
+    response->response_code = BAD_REQUEST;
+    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Body has incorrect format\"}");
+    return response;
+  } else if (!validate_platform(platform)) {
+    response->response_code = BAD_REQUEST;
+    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given platform is not a valid platform\"}");
+    return response;
+  } else if (!validate_status(status)) {
+    response->response_code = BAD_REQUEST;
+    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given status is not a valid status\"}");
+    return response;
+  } else if (!validate_rating(rating)) {
+    response->response_code = BAD_REQUEST;
+    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given rating is invalid. Must Either be -1 (No rating) or between 0 and 25\"}");
+    return response;
+  } else if (!validate_date(date)) {
+    response->response_code = BAD_REQUEST;
+    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given date has incorrect format. Must be YYYY-MM-DD\"}");
+    return response;
+  }
+
   printf("Searching for game: %s (%s) (Added on %s)...\n",game_name,platform,date);
   
   IGDBEntry new_game = getGame(game_name,platform);
@@ -48,24 +94,17 @@ BindingResponse *get_new_game_func(char *json) {
   APILibraryGameEntry library_game = add_game_to_library(game_name, platform, status, rating, date, new_game);
   print_APILibraryGameEntry(library_game);  
   
-  char *returned_json = APILibraryGameEntry_to_json(library_game);
+  response->response = APILibraryGameEntry_to_json(library_game);
   
   free_entry(&new_game);
   free_APILibraryGameEntry(&library_game);
 
   printf("----------------------------------\n\n");
-  
-  BindingResponse *response = malloc(sizeof(BindingResponse));
-  if (response != NULL) {
-    response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
-    response->response = returned_json;
-  }
 
   return response;
 }
   
-BindingResponse *remove_game_func(char *json) {
+BindingResponse *delete_game_func(char *json) {
   printf("--------Removing Game-------------\n");
 
   int library_id;
@@ -81,7 +120,6 @@ BindingResponse *remove_game_func(char *json) {
   BindingResponse *response = malloc(sizeof(BindingResponse));
   if (response != NULL) {
     response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
     response->response = NULL;
   }
 
@@ -106,7 +144,6 @@ BindingResponse *update_game_func(char *json) {
   BindingResponse *response = malloc(sizeof(BindingResponse));
   if (response != NULL) {
     response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
     response->response = NULL;
   }
 
@@ -117,7 +154,6 @@ BindingResponse *update_review_func(char *json) {
   BindingResponse *response = malloc(sizeof(BindingResponse));
   if (response != NULL) {
     response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
     response->response = NULL;
   }
   
@@ -138,7 +174,6 @@ BindingResponse *update_review_func(char *json) {
       printf("Failed to parse review JSON: %s\n", json ? json : "(null)");
 
       response->response_code = BAD_REQUEST;
-      response->response_reason = get_response_reason(response->response_code);
       response->response = strdup("{\"error\":\"Invalid JSON\"}");
       
       return response;
@@ -170,7 +205,6 @@ BindingResponse *get_game_func(char *request) {
   BindingResponse *response = malloc(sizeof(BindingResponse));
   if (response != NULL) {
     response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
     response->response = json;
   }
 
@@ -187,7 +221,6 @@ BindingResponse *get_library_func(char *request) {
   BindingResponse *response = malloc(sizeof(BindingResponse));
   if (response != NULL) {
     response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
     response->response = json;
   }
 
@@ -200,7 +233,6 @@ BindingResponse *clear_database_func(char *request) {
   BindingResponse *response = malloc(sizeof(BindingResponse));
   if (response != NULL) {
     response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
     response->response = NULL;
   }
 
@@ -220,9 +252,41 @@ BindingResponse *get_igdb_game_func(char *request) {
   BindingResponse *response = malloc(sizeof(BindingResponse));
   if (response != NULL) {
     response->response_code = OK;
-    response->response_reason = get_response_reason(response->response_code);
     response->response = json;
   }
 
   return response; 
+}
+
+int validate_status(char *status) {
+  for (int i = 0;i < num_status_values; i++) {
+    if(strcmp(status, valid_status_values[i]) == 0) {
+      return 1;
+    }
+  }
+
+  return 0;
+}
+
+int validate_platform(char *platform) {
+  for (int i = 0; i < num_valid_platforms; i++) {
+    if(strcmp(platform, valid_platforms[i]) == 0) {
+      return 1;
+    }
+  }
+
+  return 0;
+}
+
+int validate_rating(int rating) {
+  if (rating < -1 || rating > 25) {
+    return 0;
+  }
+  
+  return 1;
+}
+
+int validate_date(char *date) {
+  int y, m, d;
+  return sscanf(date, "%4d-%2d-%2d",&y,&m,&d) == 3 && strlen(date) == 10;
 }

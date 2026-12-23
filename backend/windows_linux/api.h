@@ -6,13 +6,13 @@ extern "C" {
 #endif
 
 typedef enum HTTPMethod {
-  GET,
-  POST,
-  PUT,
-  PATCH,
-  DELETE,
-  OPTIONS,
-  INVALID
+  HTTP_GET,
+  HTTP_POST,
+  HTTP_PUT,
+  HTTP_PATCH,
+  HTTP_DELETE,
+  HTTP_OPTIONS,
+  HTTP_INVALID
 } HTTPMethod;
 
 typedef enum HTTPResponseCode {
@@ -24,7 +24,6 @@ typedef enum HTTPResponseCode {
 
 typedef struct BindingResponse {
   HTTPResponseCode response_code;
-  char *response_reason;
   char *response;
 } BindingResponse;
 
