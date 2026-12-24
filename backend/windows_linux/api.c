@@ -261,8 +261,11 @@ static void handle_request_binding(char *body, char *full_route, socketType clie
     send(client_socket,response->response,strlen(response->response),0);
   }
   
+  if (response) {
+    free_binding_response(response);
+  }
+
   free(response_reason);
-  free_binding_response(response);
 }
 
 static void handle_cors_preflight(socketType client_socket) {

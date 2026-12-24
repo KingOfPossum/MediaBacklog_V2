@@ -26,6 +26,7 @@ int validate_status(char *status);
 int validate_platform(char *platform);
 int validate_rating(int rating);
 int validate_date(char *date);
+int validate_library_id(int library_id);
 
 #ifdef __cplusplus
 }

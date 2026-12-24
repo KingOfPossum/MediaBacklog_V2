@@ -75,6 +75,7 @@ int library_add_game(sqlite3 *connection, int user_id, int game_id, char *status
 void remove_game_from_library(int library_id);
 void update_library_entry(int library_id, char *status, int rating);
 void update_library_review(int library_id, char *review);
+int library_id_exists(int library_id);
 
 int library_console_entry_exists(sqlite3 *connection, int library_id, char *platform);
 void add_library_console_entry(sqlite3 *connection, int library_id, char *platform);
