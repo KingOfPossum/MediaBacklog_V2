@@ -6,7 +6,7 @@ export const useGames = () => {
 
   const loadGames = async () => {
     let requestSuccessful = true
-    const gamesResponse = await makeHTTPGETRequest('getLibrary').catch(() => requestSuccessful = false)
+    const gamesResponse = await makeHTTPGETRequest('library/games').catch(() => requestSuccessful = false)
 
     if (!requestSuccessful) {
       return
@@ -35,7 +35,6 @@ export const useGames = () => {
     }
 
     games.value = newGames
-    console.log(games.value)
   }
 
   return { games, loadGames }

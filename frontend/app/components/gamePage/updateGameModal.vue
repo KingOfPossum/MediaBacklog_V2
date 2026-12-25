@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { getStatusNames, PlayStatus } from '~/types/playStatus.ts'
+import {getStatusNames, PlayStatus} from '~/types/playStatus.ts'
+import {HTTPMethod} from "~/types/httpMethod.ts";
 
 const props = defineProps<{ game: Game }>()
 const toast = useToast()
@@ -15,17 +16,25 @@ const onSubmit = async () => {
     status: statusValue.value,
     rating: statusValue.value === PlayStatus[PlayStatus.Completed] ? ratingValue.value : 0
   }
-  await makeHTTPPOSTRequest('updateGame', data)
+  const result = await makeHTTPRequest(HTTPMethod.PATCH, 'library/games', data)
   open.value = false
-  toast.add({
-    title: 'Success',
-    description: 'Successfully updated game',
-    color: 'primary',
-    duration: 3000
-  })
+  if (!result.error) {
+    toast.add({
+      title: 'Success',
+      description: 'Successfully updated game',
+      color: 'primary',
+      duration: 3000
+    })
+  } else {
+    toast.add({
+      title: 'Error',
+      description: 'Something went wrong!',
+      icon: 'bx:error',
+      color: 'error',
+      duration: 3000
+    })
+  }
 }
-
-console.log(getStatusNames())
 </script>
 
 <template>

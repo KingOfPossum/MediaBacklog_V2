@@ -1,3 +1,5 @@
+import type {HTTPMethod} from "~/types/httpMethod.ts";
+
 const baseUrl = 'http://localhost:1234/'
 // const baseUrl = 'http://172.16.1.192/'
 
@@ -22,19 +24,20 @@ export async function makeHTTPGETRequest(url: string, params?: Record<string, an
   const response = await fetch(finalUrl)
 
   if (!response.ok) {
-    console.error(response.statusText)
+    const body = await response.text()
+    console.error(`${response.statusText}: ${body}`)
     throw new Error(`HTTP-Error: ${response.status}`)
   }
 
   return await response.json()
 }
 
-export async function makeHTTPPOSTRequest(url: string, data: object) {
+export async function makeHTTPRequest(method: HTTPMethod, url: string, data: object) {
   if (!import.meta.client) return
 
   try {
     const response = await fetch(baseUrl + url, {
-      method: 'POST',
+      method: method,
       headers: {
         'Content-Type': 'application/json'
       },

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { useConsoleFilter } from '~/composables/consoleFilter.ts'
-import { getStatusNames } from '~/types/playStatus.ts'
-import { useGamesFilter } from '~/composables/gamesFilter.ts'
-import { useDateSort } from '~/composables/dateSort.ts'
+import {useConsoleFilter} from '~/composables/consoleFilter.ts'
+import {getStatusNames} from '~/types/playStatus.ts'
+import {useGamesFilter} from '~/composables/gamesFilter.ts'
+import {useDateSort} from '~/composables/dateSort.ts'
+import {HTTPMethod} from "~/types/httpMethod.ts";
 
 const { consoles } = useConsoleFilter()
 const { filterType } = useGamesFilter()
@@ -51,7 +52,7 @@ const onSubmit = async () => {
       rating: statusValue.value === PlayStatus[PlayStatus.Completed] ? gameRating.value : -1,
       date: currentDate
     }
-    await makeHTTPPOSTRequest('newGame', data)
+    await makeHTTPRequest(HTTPMethod.POST, 'library/games', data)
     open.value = false
     filterType.value = 'date'
     sortDateAscending.value = false
@@ -72,7 +73,7 @@ const fetchPreview = async () => {
     }
   }
 
-  const response = await makeHTTPGETRequest('IGDBGame', params)
+  const response = await makeHTTPGETRequest('igdb', params)
 
   if (response['igdb_id'] !== -1 && nameValue.value !== '' && response['cover_url'] != '(null)') {
     previewImage.value = response['cover_url']

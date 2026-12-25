@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {HTTPMethod} from "~/types/httpMethod.ts";
+
 const props = defineProps<{ game: Game }>()
 
 const toast = useToast()
@@ -13,13 +15,23 @@ const onSubmit = async () => {
     id: props.game.id,
     review: editReviewVal.value
   }
-  await makeHTTPPOSTRequest('review', data)
-  toast.add({
-    title: 'Update',
-    description: 'Edited review for ' + props.game.name,
-    color: 'primary',
-    duration: 3000
-  })
+  const result = await makeHTTPRequest(HTTPMethod.PATCH, 'library/games/reviews', data)
+  if (!result.error) {
+    toast.add({
+      title: 'Update',
+      description: 'Edited review for ' + props.game.name,
+      color: 'primary',
+      duration: 3000
+    })
+  } else {
+    toast.add({
+      title: 'Error',
+      description: 'Something went wrong!',
+      icon: 'bx:error',
+      color: 'error',
+      duration: 3000
+    })
+  }
   open.value = false
 }
 
@@ -28,13 +40,23 @@ const onDelete = async () => {
     id: props.game.id,
     review: ''
   }
-  await makeHTTPPOSTRequest('review', data)
-  toast.add({
-    title: 'Delete',
-    description: 'Deleted review for ' + props.game.name,
-    color: 'warning',
-    duration: 3000
-  })
+  const result = await makeHTTPRequest(HTTPMethod.PATCH, 'library/games/reviews', data)
+  if (!result.error) {
+    toast.add({
+      title: 'Delete',
+      description: 'Deleted review for ' + props.game.name,
+      color: 'success',
+      duration: 3000
+    })
+  } else {
+    toast.add({
+      title: 'Error',
+      description: 'Something went wrong!',
+      icon: 'bx:error',
+      color: 'error',
+      duration: 3000
+    })
+  }
   editReviewVal.value = ''
   open.value = false
 }

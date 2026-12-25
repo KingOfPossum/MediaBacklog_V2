@@ -8,7 +8,7 @@
 
 static void bind_requests();
 
-char valid_status_values[4][20] = {"Not Played", "Started", "Completed", "Aborted"};
+char valid_status_values[4][20] = {"NotPlayed", "Started", "Completed", "Aborted"};
 int num_status_values = 4;
 
 char valid_platforms[24][20] = {"PC", "PS1", "PS2", "PS3", "PS4", "PS5", "PSP", "PSVita", "NES", "SNES", "N64", "GameCube", "Wii", "WiiU", "Switch", "Switch 2", "GameBoy", "GameBoy Advance", "DS", "3DS", "XBOX", "XBOX 360", "XBOX One", "XBOX Series X"};
@@ -324,12 +324,6 @@ BindingResponse *get_igdb_game_func(char *request) {
   
   char *game_name = get_query_param(request, "name");
   char *platform = get_query_param(request,"platform");
-  
-  if (!validate_platform(platform)) {
-    response->response_code = BAD_REQUEST;
-    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given platform is not a valid platform\"}");
-    return response;
-  }
   
   IGDBEntry igdb_game = getGame(game_name, platform);
   
