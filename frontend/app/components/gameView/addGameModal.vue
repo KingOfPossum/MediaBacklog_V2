@@ -3,6 +3,8 @@ import { useConsoleFilter } from '~/composables/consoleFilter.ts'
 import { getStatusNames } from '~/types/playStatus.ts'
 import { useGamesFilter } from '~/composables/gamesFilter.ts'
 import { useDateSort } from '~/composables/dateSort.ts'
+import { HTTPMethod } from '~/types/httpMethod.ts'
+import { HTTPResponseCode } from '~/types/httpResponseCode.ts'
 
 const { consoles } = useConsoleFilter()
 const { filterType } = useGamesFilter()
@@ -30,7 +32,6 @@ const resetFields = () => {
 
 const onSubmit = async () => {
   if (nameValue.value === '' || platformValue.value === '' || statusValue.value === '') {
-    console.log('Need to fill in all required fields')
     toast.add({
       title: 'Error',
       description: 'Need to fill in all required fields',
@@ -51,7 +52,26 @@ const onSubmit = async () => {
       rating: statusValue.value === PlayStatus[PlayStatus.Completed] ? gameRating.value : -1,
       date: currentDate
     }
-    await makeHTTPPOSTRequest('newGame', data)
+    const response: HTTPResponse = await makeHTTPRequest(HTTPMethod.POST, 'library/games', data)
+
+    if (response.responseCode !== HTTPResponseCode.OK) {
+      console.error(`${HTTPResponseCode[response.responseCode]} : ${response.body ? response.body : ''}`)
+      toast.add({
+        title: 'Error',
+        description: 'Something went wrong',
+        icon: 'bx:error',
+        color: 'error',
+        duration: 3000
+      })
+    } else {
+      toast.add({
+        title: 'Success',
+        description: 'Successfully added' + nameValue.value,
+        color: 'primary',
+        duration: 3000
+      })
+    }
+
     open.value = false
     filterType.value = 'date'
     sortDateAscending.value = false
@@ -72,10 +92,15 @@ const fetchPreview = async () => {
     }
   }
 
-  const response = await makeHTTPGETRequest('IGDBGame', params)
+  const response = await makeHTTPGETRequest('igdb', params)
 
-  if (response['igdb_id'] !== -1 && nameValue.value !== '' && response['cover_url'] != '(null)') {
-    previewImage.value = response['cover_url']
+  if (response.responseCode !== HTTPResponseCode.OK || !response.body) {
+    previewImage.value = '/images/placeholder.jpg'
+    return
+  }
+
+  if (nameValue.value !== '' && response.body['igdb_id'] !== -1 && response.body['cover_url'] != '(null)') {
+    previewImage.value = response.body['cover_url']
   } else {
     previewImage.value = '/images/placeholder.jpg'
   }

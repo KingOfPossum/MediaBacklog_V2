@@ -374,6 +374,21 @@ void update_library_review(int library_id, char *review) {
   update_sql(connection, games_library_table, (char *[]){"review"}, 1, (char *[]){review}, 1, "id=?", (char *[]){library_id_str}, 1);
 }
 
+int library_id_exists(int library_id) {
+  sqlite3 *connection = open_connection(db.file_name);
+
+  char library_id_str[16];
+
+  snprintf(library_id_str, sizeof(library_id_str), "%d", library_id);
+
+  select_result *result = select_sql(connection, games_library_table, (char *[]){"id"}, 1, "id=?", (char *[]){library_id_str}, 1);
+  
+  int exists = result->num_results > 0;
+  free(result);
+
+  return exists;
+}
+
 int library_console_entry_exists(sqlite3 *connection, int library_id, char *platform) {
   char library_id_str[16];
   snprintf(library_id_str, sizeof(library_id_str), "%d", library_id);
