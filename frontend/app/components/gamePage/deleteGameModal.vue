@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import {useGames} from '~/data/games.ts'
-import {HTTPMethod} from "~/types/httpMethod.ts";
+import { useGames } from '~/data/games.ts'
+import { HTTPMethod } from '~/types/httpMethod.ts'
+import { HTTPResponseCode } from '~/types/httpResponseCode.ts'
 
 const { games } = useGames()
 
@@ -12,8 +13,8 @@ const open = ref(false)
 const game = games.value.find((g: Game) => g.id === props.gameId)
 
 const removeGame = async () => {
-  const result = await makeHTTPRequest(HTTPMethod.DELETE, 'library/games', { library_id: props.gameId })
-  if (!result.error) {
+  const response = await makeHTTPRequest(HTTPMethod.DELETE, 'library/games', { library_id: props.gameId })
+  if (response.responseCode === HTTPResponseCode.OK) {
     navigateTo('/')
     toast.add({
       title: 'Success!',
@@ -30,6 +31,9 @@ const removeGame = async () => {
       color: 'error',
       duration: 3000
     })
+    if (response.body) {
+      console.log(response.body)
+    }
   }
 }
 </script>

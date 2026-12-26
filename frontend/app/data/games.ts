@@ -5,16 +5,15 @@ export const useGames = () => {
   const games = useState('games', () => { return [] })
 
   const loadGames = async () => {
-    let requestSuccessful = true
-    const gamesResponse = await makeHTTPGETRequest('library/games').catch(() => requestSuccessful = false)
+    const response: HTTPResponse = await makeHTTPGETRequest('library/games')
 
-    if (!requestSuccessful) {
+    if (response.responseCode !== HTTPResponseCode.OK || !response.body) {
       return
     }
 
     const newGames: Game[] = []
 
-    for (const game of gamesResponse) {
+    for (const game of response.body) {
       const newGame: Game = {
         id: game['library_id'] ? game['library_id'] : 1,
         name: game['game_infos']['name'],

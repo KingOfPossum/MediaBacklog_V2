@@ -252,8 +252,6 @@ static void handle_request_binding(char *body, char *full_route, socketType clie
     response_reason,
     content_length
   );
-
-  printf("\nHEADER: %s\n\n", header);
   
   send(client_socket, header, strlen(header), 0);
 

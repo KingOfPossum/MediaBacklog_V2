@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {HTTPMethod} from "~/types/httpMethod.ts";
+import { HTTPMethod } from '~/types/httpMethod.ts'
 
 const props = defineProps<{ game: Game }>()
 
@@ -15,8 +15,8 @@ const onSubmit = async () => {
     id: props.game.id,
     review: editReviewVal.value
   }
-  const result = await makeHTTPRequest(HTTPMethod.PATCH, 'library/games/reviews', data)
-  if (!result.error) {
+  const response = await makeHTTPRequest(HTTPMethod.PATCH, 'library/games/reviews', data)
+  if (response.responseCode === HTTPResponseCode.OK) {
     toast.add({
       title: 'Update',
       description: 'Edited review for ' + props.game.name,
@@ -31,6 +31,9 @@ const onSubmit = async () => {
       color: 'error',
       duration: 3000
     })
+    if (response.body) {
+      console.log(response.body)
+    }
   }
   open.value = false
 }
@@ -40,8 +43,8 @@ const onDelete = async () => {
     id: props.game.id,
     review: ''
   }
-  const result = await makeHTTPRequest(HTTPMethod.PATCH, 'library/games/reviews', data)
-  if (!result.error) {
+  const response = await makeHTTPRequest(HTTPMethod.PATCH, 'library/games/reviews', data)
+  if (response.responseCode === HTTPResponseCode.OK) {
     toast.add({
       title: 'Delete',
       description: 'Deleted review for ' + props.game.name,
@@ -56,6 +59,9 @@ const onDelete = async () => {
       color: 'error',
       duration: 3000
     })
+    if (response.body) {
+      console.log(response.body)
+    }
   }
   editReviewVal.value = ''
   open.value = false
