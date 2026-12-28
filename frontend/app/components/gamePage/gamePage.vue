@@ -26,14 +26,13 @@ const game = computed(() => {
     <UContainer
       class="bg-accented rounded-lg p-5 flex flex-col gap-5 h-full w-full relative"
     >
-      <UButton
-        icon="i-lucide-arrow-left"
-        size="xl"
+      <UIcon
+        name="i-ui-left-arrow"
         :class="[
-          'absolute top-2 transition-all duration-200',
-          isSidebarOpen ? '-left-15' : '-left-22'
+          'absolute top-5 transition-all duration-200 size-12 text-primary hover:-left-25 hover:cursor-pointer',
+          isSidebarOpen ? '-left-23' : '-left-20'
         ]"
-        @click="navigateTo('/')"
+        @click="navigateTo('/gameLibrary')"
       />
       <div class="flex flex-row flex-1 items-start justify-between">
         <MainGamePageContent

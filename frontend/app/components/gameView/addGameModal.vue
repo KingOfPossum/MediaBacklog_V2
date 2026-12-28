@@ -66,7 +66,7 @@ const onSubmit = async () => {
     } else {
       toast.add({
         title: 'Success',
-        description: 'Successfully added' + nameValue.value,
+        description: 'Successfully added ' + nameValue.value,
         color: 'primary',
         duration: 3000
       })

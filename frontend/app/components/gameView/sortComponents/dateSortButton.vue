@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useGamesFilter } from '~/composables/gamesFilter.ts'
 import { useDateSort } from '~/composables/dateSort.ts'
+import {SortType} from "~/types/sortType.ts";
 
-const { filterType } = useGamesFilter()
+const { sortBy } = useGamesFilter()
 const { sortDateAscending } = useDateSort()
 
 const currentIcon = computed(() => {
@@ -10,10 +11,10 @@ const currentIcon = computed(() => {
 })
 
 const toggleAscending = () => {
-  if (filterType.value === 'date') {
+  if (sortBy.value === SortType.DATE) {
     sortDateAscending.value = !sortDateAscending.value
   }
-  filterType.value = 'date'
+  sortBy.value = SortType.DATE
 }
 </script>
 
@@ -22,7 +23,7 @@ const toggleAscending = () => {
     <UButton
       label="Date"
       :icon="currentIcon"
-      :color="filterType === 'date' ? 'primary' : 'secondary'"
+      :color="sortBy === SortType.DATE ? 'primary' : 'secondary'"
       class="hover:cursor-pointer rounded-2xl"
       @click="toggleAscending"
     />

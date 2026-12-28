@@ -10,7 +10,8 @@ const toggleSidebar = () => {
 const items = ref<NavigationMenuItem[]>([
   {
     label: 'Home',
-    icon: 'i-ui-home'
+    icon: 'i-ui-home',
+    to: '/'
   },
   {
     label: 'Games',
@@ -19,8 +20,7 @@ const items = ref<NavigationMenuItem[]>([
     children: [
       {
         label: 'Library',
-        active: true,
-        to: '/'
+        to: '/gameLibrary'
       },
       {
         label: 'Backlog'

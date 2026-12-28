@@ -7,6 +7,7 @@ import { useTimeSort } from '~/composables/timeSort.ts'
 import { useRatingFilter } from '~/composables/ratingFilter.ts'
 import { useRatingSort } from '~/composables/ratingSort.ts'
 import { useDateSort } from '~/composables/dateSort.ts'
+import {SortType} from "~/types/sortType.ts";
 
 export const useGamesFilter = () => {
   const { searchQuery } = searchBar()
@@ -19,7 +20,9 @@ export const useGamesFilter = () => {
   const { sortDateAscending } = useDateSort()
   const { games } = useGames()
 
-  const filterType = useState('filterType', () => { return 'rating' })
+  const sortBy = useState('sortBy', () => {
+    return SortType.RATING
+  })
 
   const filteredGames = computed(() => {
     return games.value.filter((item) => {
@@ -31,17 +34,17 @@ export const useGamesFilter = () => {
 
       return searchFilter && consoleFilter && statusFilter && timeFilter && ratingFilter
     }).sort((a: Game, b: Game) => {
-      if (filterType.value === 'rating') {
+      if (sortBy.value === SortType.RATING) {
         if (sortRatingAscending.value) {
           return a.rating - b.rating
         }
         return b.rating - a.rating
-      } else if (filterType.value === 'time') {
+      } else if (sortBy.value === SortType.TIME) {
         if (sortTimeAscending.value) {
           return a.mainStoryLength - b.mainStoryLength
         }
         return b.mainStoryLength - a.mainStoryLength
-      } else {
+      } else if (sortBy.value === SortType.DATE) {
         if (sortDateAscending.value) {
           return new Date(a.date).getTime() - new Date(b.date).getTime()
         }
@@ -50,5 +53,5 @@ export const useGamesFilter = () => {
     })
   })
 
-  return { filteredGames, filterType }
+  return { filteredGames, sortBy }
 }

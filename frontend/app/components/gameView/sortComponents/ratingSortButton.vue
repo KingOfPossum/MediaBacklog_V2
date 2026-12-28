@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useRatingSort } from '~/composables/ratingSort'
 import { useGamesFilter } from '~/composables/gamesFilter'
+import {SortType} from "~/types/sortType.ts";
 
-const { filterType } = useGamesFilter()
+const { sortBy } = useGamesFilter()
 const { sortRatingAscending } = useRatingSort()
 
 const currentIcon = computed(() => {
@@ -10,10 +11,10 @@ const currentIcon = computed(() => {
 })
 
 const toggleAscending = () => {
-  if (filterType.value === 'rating') {
+  if (sortBy.value === SortType.RATING) {
     sortRatingAscending.value = !sortRatingAscending.value
   }
-  filterType.value = 'rating'
+  sortBy.value = SortType.RATING
 }
 </script>
 
@@ -22,7 +23,7 @@ const toggleAscending = () => {
     <UButton
       label="Rating"
       :icon="currentIcon"
-      :color="filterType === 'rating' ? 'primary' : 'secondary'"
+      :color="sortBy === SortType.RATING ? 'primary' : 'secondary'"
       class="hover:cursor-pointer rounded-2xl"
       @click="toggleAscending"
     />
