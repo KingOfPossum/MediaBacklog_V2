@@ -7,7 +7,7 @@ import { HTTPMethod } from '~/types/httpMethod.ts'
 import { HTTPResponseCode } from '~/types/httpResponseCode.ts'
 
 const { consoles } = useConsoleFilter()
-const { filterType } = useGamesFilter()
+const { sortBy } = useGamesFilter()
 const { sortDateAscending } = useDateSort()
 
 const toast = useToast()
@@ -73,7 +73,7 @@ const onSubmit = async () => {
     }
 
     open.value = false
-    filterType.value = 'date'
+    sortBy.value = SortType.DATE
     sortDateAscending.value = false
   }
 }

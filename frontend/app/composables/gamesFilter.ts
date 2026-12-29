@@ -11,11 +11,11 @@ import {SortType} from "~/types/sortType.ts";
 
 export const useGamesFilter = () => {
   const { searchQuery } = searchBar()
-  const { activatedConsoles } = useConsoleFilter()
-  const { activatedStatus } = useStatusFilter()
-  const { timeRange } = useTimeFilter()
+  const { activatedConsoles, resetConsoleFilter } = useConsoleFilter()
+  const { activatedStatus, resetStatusFilter } = useStatusFilter()
+  const { timeRange, resetTimeFilter } = useTimeFilter()
+  const { minRating, maxRating, resetRatingFilter } = useRatingFilter()
   const { sortTimeAscending } = useTimeSort()
-  const { minRating, maxRating } = useRatingFilter()
   const { sortRatingAscending } = useRatingSort()
   const { sortDateAscending } = useDateSort()
   const { games } = useGames()
@@ -23,6 +23,14 @@ export const useGamesFilter = () => {
   const sortBy = useState('sortBy', () => {
     return SortType.RATING
   })
+
+  const resetFilter = () => {
+    searchQuery.value = ''
+    resetConsoleFilter()
+    resetStatusFilter()
+    resetTimeFilter()
+    resetRatingFilter()
+  }
 
   const filteredGames = computed(() => {
     return games.value.filter((item) => {
@@ -53,5 +61,5 @@ export const useGamesFilter = () => {
     })
   })
 
-  return { filteredGames, sortBy }
+  return { filteredGames, sortBy, resetFilter }
 }
