@@ -23,7 +23,8 @@ const items = ref<NavigationMenuItem[]>([
         to: '/gameLibrary'
       },
       {
-        label: 'Backlog'
+        label: 'Backlog',
+        to: '/gameBacklog'
       }
     ]
   },
@@ -33,10 +34,12 @@ const items = ref<NavigationMenuItem[]>([
     defaultOpen: true,
     children: [
       {
-        label: 'Library'
+        label: 'Library',
+        to: '/bookLibrary'
       },
       {
-        label: 'Backlog'
+        label: 'Backlog',
+        to: '/bookBacklog'
       }
     ]
   }

@@ -145,21 +145,16 @@ definePageMeta({
 
                 <div
                   v-if="currentPlays.length > 0"
-                  class="flex flex-col gap-6 px-4 py-2 w-fit"
+                  class="flex flex-col gap-5 px-4 pt-2 pb-6 w-fit"
                 >
                   <div
                     v-for="i in 2"
                     :key="i"
-                    class="w-110 h-36"
+                    class="w-110 h-40"
                   >
                     <CurrentPlaysDisplay
                       v-if="currentPlays && currentPlays[i-1] && currentPlays.length >= i"
                       :game="currentPlays[i-1]"
-                    />
-                    <USeparator
-                      v-if="currentPlays.length > 1 && i < 2"
-                      class="py-3"
-                      size="sm"
                     />
                   </div>
 

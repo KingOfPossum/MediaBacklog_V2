@@ -24,7 +24,7 @@ const game = computed(() => {
 <template>
   <div class="h-full w-full min-w-0">
     <UContainer
-      class="bg-accented rounded-lg p-5 flex flex-col gap-5 h-full w-full relative"
+      class="bg-accented/50 outline-2 outline-neutral-700 rounded-lg p-5 flex flex-col gap-5 h-full w-full relative"
     >
       <UIcon
         name="i-ui-left-arrow"
@@ -43,6 +43,7 @@ const game = computed(() => {
           orientation="vertical"
           type="solid"
           size="md"
+          color="neutral"
         />
         <SideGamePageContent
           :game="game"

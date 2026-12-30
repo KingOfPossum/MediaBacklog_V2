@@ -6,13 +6,13 @@ const props = defineProps<{ game: Game }>()
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
+  <div class="bg-accented/40 rounded-lg p-3 flex flex-col gap-3">
     <div
       class="flex flex-row"
     >
       <img
         :src="game.img"
-        class="w-27 aspect-3/4 hover:scale-110 hover:cursor-pointer transition-transform duration-200 rounded-lg"
+        class="w-24 aspect-3/4 hover:scale-110 hover:cursor-pointer transition-transform duration-200 rounded-lg"
         @click="navigateTo({ path: '/game', query: { id: game.id } })"
       />
       <div class="flex flex-col gap-2 pt-3">

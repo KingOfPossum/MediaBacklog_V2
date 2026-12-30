@@ -7,7 +7,7 @@ const props = defineProps<{ game: Game }>()
     <h2 class="font-bold">
       User:
     </h2>
-    <div class="outline  rounded-lg p-2">
+    <div class="bg-accented/50 outline-2 outline-double outline-neutral-700 rounded-lg p-2">
       <div class="flex flex-row gap-5">
         <h2>Status:</h2>
         <StatusDisplay :status="game.status" />
