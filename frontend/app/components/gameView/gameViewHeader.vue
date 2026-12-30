@@ -7,6 +7,7 @@ import RatingFilterPopover from '~/components/gameView/filterComponents/ratingFi
 import DateSortButton from '~/components/gameView/sortComponents/dateSortButton.vue'
 import RatingSortButton from '~/components/gameView/sortComponents/ratingSortButton.vue'
 import TimeSortButton from '~/components/gameView/sortComponents/timeSortButton.vue'
+import AddGameModal from "~/components/gameView/addGameModal.vue";
 </script>
 
 <template>
@@ -29,7 +30,7 @@ import TimeSortButton from '~/components/gameView/sortComponents/timeSortButton.
       >
         <UButton
           label="Filter"
-          class="rounded-2xl"
+          class="rounded-2xl outline-2 outline-black"
         />
 
         <template #content>
@@ -50,7 +51,7 @@ import TimeSortButton from '~/components/gameView/sortComponents/timeSortButton.
       >
         <UButton
           label="Sort"
-          class="rounded-2xl"
+          class="rounded-2xl outline-2 outline-black"
         />
 
         <template #content>
@@ -67,7 +68,9 @@ import TimeSortButton from '~/components/gameView/sortComponents/timeSortButton.
       <GameViewSearchBar />
     </div>
 
-    <div />
+    <div>
+      <AddGameModal />
+    </div>
     <!--
     <div class="mb-5 flex flex-row gap-5">
       <span class="pt-1">Sort: </span>

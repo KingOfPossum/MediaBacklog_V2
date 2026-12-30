@@ -24,16 +24,15 @@ const game = computed(() => {
 <template>
   <div class="h-full w-full min-w-0">
     <UContainer
-      class="bg-accented rounded-lg p-5 flex flex-col gap-5 h-full w-full relative"
+      class="bg-accented/50 outline-2 outline-neutral-700 rounded-lg p-5 flex flex-col gap-5 h-full w-full relative"
     >
-      <UButton
-        icon="i-lucide-arrow-left"
-        size="xl"
+      <UIcon
+        name="i-ui-left-arrow"
         :class="[
-          'absolute top-2 transition-all duration-200',
-          isSidebarOpen ? '-left-15' : '-left-22'
+          'absolute top-5 transition-all duration-200 size-12 text-primary hover:-left-25 hover:cursor-pointer',
+          isSidebarOpen ? '-left-23' : '-left-20'
         ]"
-        @click="navigateTo('/')"
+        @click="navigateTo('/gameLibrary')"
       />
       <div class="flex flex-row flex-1 items-start justify-between">
         <MainGamePageContent
@@ -44,6 +43,7 @@ const game = computed(() => {
           orientation="vertical"
           type="solid"
           size="md"
+          color="neutral"
         />
         <SideGamePageContent
           :game="game"

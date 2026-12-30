@@ -7,7 +7,7 @@ import { HTTPMethod } from '~/types/httpMethod.ts'
 import { HTTPResponseCode } from '~/types/httpResponseCode.ts'
 
 const { consoles } = useConsoleFilter()
-const { filterType } = useGamesFilter()
+const { sortBy } = useGamesFilter()
 const { sortDateAscending } = useDateSort()
 
 const toast = useToast()
@@ -36,7 +36,7 @@ const onSubmit = async () => {
       title: 'Error',
       description: 'Need to fill in all required fields',
       icon: 'bx:error',
-      color: 'red',
+      color: 'error',
       duration: 3000
     })
   } else {
@@ -66,14 +66,14 @@ const onSubmit = async () => {
     } else {
       toast.add({
         title: 'Success',
-        description: 'Successfully added' + nameValue.value,
+        description: 'Successfully added ' + nameValue.value,
         color: 'primary',
         duration: 3000
       })
     }
 
     open.value = false
-    filterType.value = 'date'
+    sortBy.value = SortType.DATE
     sortDateAscending.value = false
   }
 }
@@ -128,13 +128,9 @@ const checkForEndOfInput = () => {
     }"
   >
     <UButton
-      label="+"
-      class="hover:cursor-pointer inline-flex items-center justify-center p-0 rounded-full
-        size-[14vw] text-[7vw]
-        sm:size-[10vw] sm:text-[5vw]
-        md:size-[8vw] md:text-[4vw]
-        lg:size-[5vw] lg:text-[2vw]
-      "
+      label="+ Add"
+      color="secondary"
+      class="hover:cursor-pointer px-4 rounded-2xl font-bold outline-black outline-2"
       @click="resetFields"
     />
 
@@ -211,8 +207,7 @@ const checkForEndOfInput = () => {
             <img
               id="addGameImage"
               :src="previewImage"
-              width="50%"
-              class="rounded-lg object-cover h-full w-auto"
+              class="rounded-lg object-cover h-full w-auto aspect-3/4"
             >
           </div>
         </div>
