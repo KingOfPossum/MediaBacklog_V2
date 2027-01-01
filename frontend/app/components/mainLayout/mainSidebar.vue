@@ -57,11 +57,11 @@ const items = ref<NavigationMenuItem[]>([
       v-model:open="isSidebarOpen"
       side="left"
       collapsible="offcanvas"
-      class="w-64 h-full"
+      class="w-64 h-full shadow"
       :ui="{
         gap: 'h-full',
         container:
-          'w-64 top-(--ui-header-height) bottom-0 h-[calc(100%-var(--ui-header-height))]'
+          'shadow-2xl w-64 top-(--ui-header-height) bottom-0 h-[calc(100%-var(--ui-header-height))]'
       }"
     >
       <template #default>
