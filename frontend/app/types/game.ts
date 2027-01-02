@@ -12,6 +12,8 @@ export type Game = {
   rating: number
   review: string
   date: string
+  start_date: string
+  finish_date: string
   summary: string
   platforms: string[]
   genres: string[]

@@ -26,6 +26,8 @@ export const useGames = () => {
         rating: game['rating'],
         review: game['review'],
         date: game['add_date'],
+        start_date: game['start_date'],
+        finish_date: game['finish_date'],
         summary: game['igdb_infos']['summary'],
         platforms: game['igdb_infos']['platforms'],
         genres: game['igdb_infos']['genres']

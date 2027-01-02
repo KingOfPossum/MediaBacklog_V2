@@ -25,10 +25,32 @@ const props = defineProps<{ game: Game }>()
           N/A
         </p>
       </div>
+      <div
+        v-if="game.status === PlayStatus.Started || game.status === PlayStatus.Completed"
+        class="flex flex-row gap-3"
+      >
+        <p>
+          Started:
+        </p>
+        <p>
+          {{ game.start_date }}
+        </p>
+      </div>
+      <div
+        v-if="game.status === PlayStatus.Completed"
+        class="flex flex-row gap-2"
+      >
+        <p>
+          Finished:
+        </p>
+        <p>
+          {{ game.finish_date }}
+        </p>
+      </div>
       <div class="flex flex-row gap-8">
-        <h1>
+        <p>
           Added:
-        </h1>
+        </p>
         <p>
           {{ game.date }}
         </p>

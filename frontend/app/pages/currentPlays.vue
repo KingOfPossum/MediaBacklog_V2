@@ -51,7 +51,7 @@ definePageMeta({
                       class="aspect-3/4 w-37 rounded-lg hover:scale-105 hover:cursor-pointer transition-all duration-200"
                       @click="navigateTo({ path: '/game', query: { id: game.id } })"
                     >
-                    <div class="flex flex-col gap-10">
+                    <div class="flex flex-col gap-8">
                       <div>
                         <p
                           class="font-bold pt-1 mb-2 line-clamp-1 hover:scale-105 hover:cursor-pointer"
@@ -72,10 +72,15 @@ definePageMeta({
                           class="pt-2"
                         />
                       </div>
-                      <FinishModal
-                        :game="game"
-                        class="w-fit text-sm"
-                      />
+                      <div class="flex flex-col gap-2">
+                        <div>
+                          <p>Started: {{ game.start_date }}</p>
+                        </div>
+                        <FinishModal
+                          :game="game"
+                          class="w-fit text-sm"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
