@@ -42,6 +42,8 @@ typedef struct APILibraryGameEntry {
   int rating;
   char *review;
   char *add_date;
+  char *start_date;
+  char *finish_date;
 } APILibraryGameEntry;
 
 typedef struct APILibrary {
@@ -71,9 +73,9 @@ int igdb_games_genre_exists(sqlite3 *connection, int igdb_id, int genre_id);
 void igdb_games_genre_add(sqlite3 *connection, int igdb_id, int genre_id);
 
 int game_exists_in_library(sqlite3 *connection, int user_id, int game_id);
-int library_add_game(sqlite3 *connection, int user_id, int game_id, char *status, int rating, char *date);
+int library_add_game(sqlite3 *connection, int user_id, int game_id, char *status, int rating, char *date, char *start_date, char *finish_date);
 void remove_game_from_library(int library_id);
-void update_library_entry(int library_id, char *status, int rating);
+void update_library_entry(int library_id, char *status, int rating, char *start_date, char *finish_date);
 void update_library_review(int library_id, char *review);
 int library_id_exists(int library_id);
 
@@ -81,7 +83,7 @@ int library_console_entry_exists(sqlite3 *connection, int library_id, char *plat
 void add_library_console_entry(sqlite3 *connection, int library_id, char *platform);
 void remove_library_console_entries(sqlite3 *connection, int library_id);
 
-APILibraryGameEntry add_game_to_library(char *name, char *platform, char *status, int rating, char *date, IGDBEntry game);
+APILibraryGameEntry add_game_to_library(char *name, char *platform, char *status, int rating, char *date, char *start_date, char *finish_date, IGDBEntry game);
 
 APIGameEntry get_game(sqlite3 *connection, int game_id, char *name);
 APIIGDBEntry get_igdb_infos(sqlite3 *connection, int igdb_id);

@@ -5,7 +5,7 @@ import MainHeader from '~/components/mainLayout/mainHeader.vue'
 
 <template>
   <div class="flex flex-col h-screen overflow-hidden">
-    <MainHeader />
+    <MainHeader class="shadow-2xl" />
     <div class="flex flex-1 min-w-0 px-20 py-10 overflow-hidden">
       <MainSidebar />
       <slot class="flex-1 min-w-0 h-full" />

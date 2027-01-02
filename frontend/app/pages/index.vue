@@ -42,7 +42,12 @@ definePageMeta({
             <div class="flex flex-col outline-2 outline-default bg-elevated/40 rounded-lg">
               <div class="w-fit">
                 <div class="flex flex-row justify-between">
-                  <p class="pl-5 pt-1">Library</p>
+                  <p
+                    class="pl-5 pt-1 hover:scale-105 hover:cursor-pointer"
+                    @click="navigateTo('/gameLibrary')"
+                  >
+                    Library
+                  </p>
                   <UIcon
                     name="i-ui-right-arrow"
                     class="mr-5 hover:mr-3 hover:cursor-pointer text-primary size-8 transition-all duration-200"
@@ -98,7 +103,12 @@ definePageMeta({
 
               <div class="w-fit">
                 <div class="flex flex-row justify-between">
-                  <p class="pl-5">Backlog</p>
+                  <p
+                    class="pl-5 pt-1 hover:scale-105 hover:cursor-pointer"
+                    @click="navigateTo('/gameBacklog')"
+                  >
+                    Backlog
+                  </p>
                   <UIcon
                     name="i-ui-right-arrow"
                     class="mr-5 hover:mr-3 hover:cursor-pointer text-primary size-8 transition-all duration-200"
@@ -135,7 +145,12 @@ definePageMeta({
             <div class="flex flex-col justify-center">
               <div class="outline-2 outline-default bg-elevated/40 rounded-lg w-fit">
                 <div class="flex flex-row justify-between">
-                  <p class="pl-5 pt-1">Currently Playing</p>
+                  <p
+                    class="pl-5 pt-1 hover:scale-105 hover:cursor-pointer"
+                    @click="navigateTo('/currentPlays')"
+                  >
+                    Currently Playing
+                  </p>
                   <UIcon
                     name="i-ui-right-arrow"
                     class="mr-5 hover:mr-3 hover:cursor-pointer text-primary size-8 transition-all duration-200"
@@ -189,7 +204,12 @@ definePageMeta({
             <div class="flex flex-col outline-2 outline-default bg-elevated/40 rounded-lg">
               <div class="w-fit">
                 <div class="flex flex-row justify-between">
-                  <p class="pl-5 pt-1">Library</p>
+                  <p
+                    class="pl-5 pt-1 hover:scale-105 hover:cursor-pointer"
+                    @click="navigateTo('/bookLibrary')"
+                  >
+                    Library
+                  </p>
                   <UIcon
                     name="i-ui-right-arrow"
                     class="mr-5 hover:mr-3 hover:cursor-pointer text-primary size-8 transition-all duration-200"
@@ -227,7 +247,12 @@ definePageMeta({
               />
               <div class="w-fit">
                 <div class="flex flex-row justify-between">
-                  <p class="pl-5">Backlog</p>
+                  <p
+                    class="pl-5 hover:scale-105 hover:cursor-pointer"
+                    @click="navigateTo('/bookBacklog')"
+                  >
+                    Backlog
+                  </p>
                   <UIcon
                     name="i-ui-right-arrow"
                     class="mr-5 hover:mr-3 hover:cursor-pointer text-primary size-8 transition-all duration-200"
@@ -264,7 +289,12 @@ definePageMeta({
             <div class="flex flex-col justify-center">
               <div class="outline-2 outline-default bg-elevated/40 rounded-lg w-fit">
                 <div class="flex flex-row justify-between">
-                  <p class="pl-5 pt-1">Currently Reading</p>
+                  <p
+                    class="pl-5 pt-1 hover:scale-105 hover:cursor-pointer"
+                    @click="navigateTo('/currentReads')"
+                  >
+                    Currently Reading
+                  </p>
                   <UIcon
                     name="i-ui-right-arrow"
                     class="mr-5 hover:mr-3 hover:cursor-pointer text-primary size-8 transition-all duration-200"

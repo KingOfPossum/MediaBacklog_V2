@@ -67,10 +67,12 @@ BindingResponse *add_game_func(char *json) {
   char status[128];
   int rating;
   char date[128];
+  char start_date[128];
+  char finish_date[128];
 
-  int matched = sscanf(json,"{\"game\":\"%127[^\"]\",\"platform\":\"%127[^\"]\",\"status\":\"%127[^\"]\",\"rating\":%d,\"date\":\"%127[^\"]\"}",game_name,platform,status,&rating,date);
+  int matched = sscanf(json,"{\"game\":\"%127[^\"]\",\"platform\":\"%127[^\"]\",\"status\":\"%127[^\"]\",\"rating\":%d,\"date\":\"%127[^\"]\",\"start_date\":\"%127[^\"]\",\"finish_date\":\"%127[^\"]\"}",game_name,platform,status,&rating,date,start_date,finish_date);
   
-  if (matched != 5) {
+  if (matched != 7) {
     response->response_code = BAD_REQUEST;
     response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Body has incorrect format\"}");
     return response;
@@ -86,17 +88,17 @@ BindingResponse *add_game_func(char *json) {
     response->response_code = BAD_REQUEST;
     response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given rating is invalid. Must Either be -1 (No rating) or between 0 and 25\"}");
     return response;
-  } else if (!validate_date(date)) {
+  } else if (!validate_date(date) || (!validate_date(start_date) && strcmp(start_date, "NULL") != 0) || (!validate_date(finish_date) && strcmp(finish_date, "NULL") != 0)) {
     response->response_code = BAD_REQUEST;
-    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given date has incorrect format. Must be YYYY-MM-DD\"}");
+    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given date, start_date or finish_date has incorrect format. Must be YYYY-MM-DD\"}");
     return response;
   }
 
-  printf("Searching for game: %s (%s) (Added on %s)...\n",game_name,platform,date);
+  printf("Searching for game: %s (%s) (Added on %s, Started on %s, Finished on %s)...\n",game_name,platform,date);
   
   IGDBEntry new_game = getGame(game_name,platform);
  
-  APILibraryGameEntry library_game = add_game_to_library(game_name, platform, status, rating, date, new_game);
+  APILibraryGameEntry library_game = add_game_to_library(game_name, platform, status, rating, date, start_date, finish_date, new_game);
   print_APILibraryGameEntry(library_game);  
   
   response->response = APILibraryGameEntry_to_json(library_game);
@@ -168,10 +170,12 @@ BindingResponse *update_game_func(char *json) {
   int library_id;
   char status[128];
   int rating;
+  char start_date[128];
+  char finish_date[128];
 
-  int matched = sscanf(json, "{\"id\":%d,\"status\":\"%127[^\"]\",\"rating\":%d}", &library_id, status, &rating);
+  int matched = sscanf(json, "{\"id\":%d,\"status\":\"%127[^\"]\",\"rating\":%d,\"start_date\":\"%127[^\"]\",\"finish_date\":\"%127[^\"]\"}", &library_id, status, &rating, start_date, finish_date);
 
-  if (matched != 3) {
+  if (matched != 5) {
     response->response_code = BAD_REQUEST;
     response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Body has incorrect format\"}");
     return response;
@@ -187,11 +191,15 @@ BindingResponse *update_game_func(char *json) {
     response->response_code = NOT_FOUND;
     response->response = strdup("{\"error\": \"Not Found\", \"message\": \"Game with this id does not exists\"}");
     return response;
+  } else if ((!validate_date(start_date) && strcmp(start_date, "NULL") != 0) || (!validate_date(finish_date) && strcmp(finish_date, "NULL") != 0)) {
+    response->response_code = BAD_REQUEST;
+    response->response = strdup("{\"error\": \"Bad Request\", \"message\": \"Given date, start_date or finish_date has incorrect format. Must be YYYY-MM-DD\"}");
+    return response;
   }
 
-  printf("Updating Game (ID:%d, status: %s, rating:%d) ...\n", library_id, status, rating);
+  printf("Updating Game (ID:%d, status: %s, rating:%d, started: %s, finished: %s) ...\n", library_id, status, rating, start_date ? start_date : "", finish_date ? finish_date : "");
 
-  update_library_entry(library_id, status, rating);
+  update_library_entry(library_id, status, rating, start_date, finish_date);
 
   printf("----------------------------------\n\n");
 
